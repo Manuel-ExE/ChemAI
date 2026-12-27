@@ -29,6 +29,11 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          # The action's default packages value is 'tools platform-tools', but the
+          # legacy 'tools' package no longer exists in current cmdline-tools and makes
+          # `sdkmanager tools` fail. Install only platform-tools here.
+          packages: 'platform-tools'
 
       - name: Install SDK packages
         run: |
