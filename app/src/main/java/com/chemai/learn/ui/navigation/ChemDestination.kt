@@ -6,9 +6,9 @@ import com.chemai.learn.R
 
 /**
  * Top-level destinations shown in the bottom navigation bar.
- * Additional screens (periodic table, flashcards, AI tutor, formula library,
- * equation balancer detail) are reachable from within these sections rather
- * than crowding the bar.
+ * Additional screens (calculator, lessons, glossary, elements, flashcards, the
+ * AI tutor, formula library, equation balancer detail) are reachable from
+ * within these sections rather than crowding the bar.
  */
 enum class ChemDestination(
     val route: String,
@@ -30,4 +30,19 @@ enum class ChemDestination(
 /** Routes that are NOT part of the bottom bar. */
 object ChemRoutes {
     const val TUTOR = "tutor"
+    const val CALCULATOR = "calculator"
+
+    // Learn hub tools, opened through a single parameterised route.
+    private const val LEARN_TOOL_BASE = "learn/tool"
+    const val ARG_LEARN_TOOL = "tool"
+    const val LEARN_TOOL_PATTERN = "$LEARN_TOOL_BASE/{$ARG_LEARN_TOOL}"
+
+    fun learnTool(tool: String): String = "$LEARN_TOOL_BASE/$tool"
+
+    const val TOOL_NOTES = "notes"
+    const val TOOL_LESSONS = "lessons"
+    const val TOOL_GLOSSARY = "glossary"
+    const val TOOL_ELEMENTS = "elements"
+    const val TOOL_REACTIONS = "reactions"
+    const val TOOL_FORMULAS = "formulas"
 }

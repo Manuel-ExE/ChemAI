@@ -13,9 +13,10 @@
     <string name="home_tagline">Your offline chemistry study companion</string>
     <string name="home_tutor_title">AI Chemistry Tutor</string>
     <string name="home_tutor_subtitle">Ask a question or snap a photo. Requires internet.</string>
-    <string name="home_offline_note">Balancing, notes, the periodic table, flashcards and practice all work offline.</string>
+    <string name="home_offline_note">Balancing, the calculator, notes, flashcards and practice all work offline.</string>
     <string name="home_appearance">Appearance</string>
     <string name="home_quick_access">Quick access</string>
+    <string name="home_calculator_subtitle">Molar mass, unit conversion and a scientific calculator.</string>
 
     <!-- Theme modes -->
     <string name="theme_system">System</string>
@@ -24,20 +25,99 @@
 
     <string name="back">Back</string>
 
-    <!-- Section stubs (built in later stages) -->
+    <!-- Section titles -->
     <string name="learn_title">Learn</string>
-    <string name="learn_subtitle">Structured chemistry notes, topics and prerequisite paths.</string>
+    <string name="learn_subtitle">Lessons, notes, glossary and reference material.</string>
     <string name="balance_title">Balance</string>
     <string name="balance_subtitle">Balance chemical equations with step-by-step explanations.</string>
     <string name="practice_title">Practice</string>
-    <string name="practice_subtitle">Quizzes, timed practice and WAEC/JAMB-style assessments.</string>
+    <string name="practice_subtitle">Quizzes and flashcards that work offline.</string>
     <string name="progress_title">Progress</string>
     <string name="progress_subtitle">Mastery, streaks, study time and recommendations.</string>
-    <string name="planned_stage">Planned for a later stage</string>
-    <string name="learn_planned_body">Notes, topic lists and prerequisite learning paths are migrated here in a later stage.</string>
-    <string name="balance_planned_body">The step-by-step equation balancer (exact arithmetic, not AI) is built here in a later stage.</string>
-    <string name="practice_planned_body">Quizzes, spaced repetition and timed assessments are added here in a later stage.</string>
-    <string name="progress_planned_body">Mastery, streaks and recommendations are added here in a later stage. Sessions are already recorded offline.</string>
+    <string name="calculator_title">Calculator</string>
+    <string name="calculator_subtitle">Molar mass, unit conversion and scientific expressions.</string>
+
+    <!-- Balancer -->
+    <string name="balance_input_label">Enter an equation</string>
+    <string name="balance_input_hint">e.g. Fe + O2 -> Fe2O3</string>
+    <string name="balance_action">Balance equation</string>
+    <string name="balance_reset">Reset</string>
+    <string name="balance_copy">Copy</string>
+    <string name="balance_result_title">Balanced equation</string>
+    <string name="balance_steps_title">Step-by-step explanation</string>
+    <string name="balance_copy_done">Balanced equation copied.</string>
+    <string name="balance_examples_title">Example reactions</string>
+    <string name="balance_examples_hint">Tap an example to load it.</string>
+    <string name="balance_arrow_note">Use →, -> or = between the two sides. Coefficients only are changed; subscripts are never altered.</string>
+    <string name="balance_reaction_type">Reaction type</string>
+
+    <!-- Calculator -->
+    <string name="calc_tab_molar">Molar mass</string>
+    <string name="calc_tab_units">Units</string>
+    <string name="calc_tab_expression">Expression</string>
+    <string name="calc_molar_label">Chemical formula</string>
+    <string name="calc_molar_hint">e.g. Ca(OH)2</string>
+    <string name="calc_molar_action">Calculate molar mass</string>
+    <string name="calc_molar_result">Molar mass</string>
+    <string name="calc_molar_working">Working</string>
+    <string name="calc_units_value">Value</string>
+    <string name="calc_units_from">From</string>
+    <string name="calc_units_to">To</string>
+    <string name="calc_units_action">Convert</string>
+    <string name="calc_units_result">Result</string>
+    <string name="calc_expr_label">Expression</string>
+    <string name="calc_expr_hint">e.g. 2*(3+4)^2, sqrt(16), sin(30)</string>
+    <string name="calc_expr_action">Evaluate</string>
+    <string name="calc_expr_result">Result</string>
+    <string name="calc_expr_degrees">Degrees</string>
+    <string name="calc_expr_radians">Radians</string>
+    <string name="calc_expr_help">Operators: + − × ÷ ^ % !  Functions: sin, cos, tan, log, ln, sqrt, abs, exp, asin, acos, atan. Constants: PI, E, ANS.</string>
+
+    <!-- Learn hub -->
+    <string name="learn_hub_notes_title">Curriculum notes</string>
+    <string name="learn_hub_notes_subtitle">SS1–SS3 topics, term by term, with worked explanations.</string>
+    <string name="learn_hub_lessons_title">Core lessons</string>
+    <string name="learn_hub_lessons_subtitle">Balancing, moles, acids, ions, reaction types and redox.</string>
+    <string name="learn_hub_glossary_title">Glossary</string>
+    <string name="learn_hub_glossary_subtitle">Searchable definitions of key chemistry terms.</string>
+    <string name="learn_hub_elements_title">Elements</string>
+    <string name="learn_hub_elements_subtitle">All 118 elements with masses, groups and uses.</string>
+    <string name="learn_hub_reactions_title">Reaction examples</string>
+    <string name="learn_hub_reactions_subtitle">Common balanced equations with their reaction type.</string>
+    <string name="learn_hub_formulas_title">Formula reference</string>
+    <string name="learn_hub_formulas_subtitle">Core equations for moles, gases, pH and more.</string>
+
+    <string name="learn_working">Worked example</string>
+    <string name="learn_applications">Applications</string>
+    <string name="learn_mistakes">Common mistakes to avoid</string>
+    <string name="learn_recap">Quick recap</string>
+    <string name="learn_how_it_works">How the idea works</string>
+    <string name="learn_pick_level">Class</string>
+    <string name="learn_pick_term">Term</string>
+    <string name="learn_search_glossary">Search terms…</string>
+    <string name="learn_search_elements">Search by name or symbol…</string>
+    <string name="learn_no_results">No matches found.</string>
+    <string name="learn_element_state">State at room temperature</string>
+    <string name="learn_element_shells">Electrons per shell (introductory)</string>
+    <string name="learn_element_group">Group / family</string>
+    <string name="learn_element_oxidation">Typical oxidation states</string>
+    <string name="learn_element_compounds">Example compounds</string>
+    <string name="learn_element_uses">What it is used for</string>
+    <string name="learn_element_mass">Relative atomic mass</string>
+
+    <!-- Practice -->
+    <string name="practice_tab_quiz">Quiz</string>
+    <string name="practice_tab_flashcards">Flashcards</string>
+    <string name="practice_quiz_progress">Question %1$d of %2$d</string>
+    <string name="practice_quiz_score">Score: %1$d</string>
+    <string name="practice_quiz_next">Next question</string>
+    <string name="practice_quiz_correct">Correct</string>
+    <string name="practice_quiz_incorrect">Not quite</string>
+    <string name="practice_quiz_restart">Restart quiz</string>
+    <string name="practice_quiz_complete">Quiz complete — score %1$d / %2$d</string>
+    <string name="practice_flashcard_tap">Tap the card to reveal the answer.</string>
+    <string name="practice_flashcard_prev">Previous</string>
+    <string name="practice_flashcard_next">Next</string>
 
     <!-- Tutor -->
     <string name="tutor_title">AI Tutor</string>

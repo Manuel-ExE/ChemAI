@@ -20,8 +20,8 @@ android {
         applicationId = "com.chemai.learn"
         minSdk = 24          // Android 7.0 — supports the target Huawei Y7 Pro 2019 (8.1 / API 27)
         targetSdk = 35
-        versionCode = 1
-        versionName = "2.0.0-stage2"
+        versionCode = 3
+        versionName = "3.0.0-stage3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }

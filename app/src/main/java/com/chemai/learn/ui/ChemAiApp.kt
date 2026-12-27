@@ -6,17 +6,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.chemai.learn.data.prefs.ThemeMode
 import com.chemai.learn.ui.navigation.ChemBottomBar
 import com.chemai.learn.ui.navigation.ChemDestination
 import com.chemai.learn.ui.navigation.ChemRoutes
 import com.chemai.learn.ui.screens.balance.BalanceScreen
+import com.chemai.learn.ui.screens.calculator.CalculatorScreen
 import com.chemai.learn.ui.screens.home.HomeScreen
 import com.chemai.learn.ui.screens.learn.LearnScreen
+import com.chemai.learn.ui.screens.learn.LearnToolScreen
 import com.chemai.learn.ui.screens.practice.PracticeScreen
 import com.chemai.learn.ui.screens.progress.ProgressScreen
 import com.chemai.learn.ui.screens.tutor.TutorScreen
@@ -24,7 +28,8 @@ import com.chemai.learn.ui.theme.ChemAiPalette
 
 /**
  * Root composable: hosts the bottom navigation and the navigation graph.
- * The bottom bar is hidden on secondary screens (e.g. the AI tutor).
+ * The bottom bar is hidden on secondary screens (e.g. the AI tutor and the
+ * calculator) which are reached from the dashboard or the Learn hub.
  */
 @Composable
 fun ChemAiApp(
@@ -56,17 +61,30 @@ fun ChemAiApp(
                     themeMode = themeMode,
                     onCycleTheme = onCycleTheme,
                     onOpenTutor = { navController.navigate(ChemRoutes.TUTOR) },
+                    onOpenCalculator = { navController.navigate(ChemRoutes.CALCULATOR) },
                     onNavigate = { destination ->
                         navController.navigate(destination.route) { launchSingleTop = true }
                     }
                 )
             }
-            composable(ChemDestination.Learn.route) { LearnScreen() }
+            composable(ChemDestination.Learn.route) {
+                LearnScreen(onOpenTool = { tool -> navController.navigate(ChemRoutes.learnTool(tool)) })
+            }
             composable(ChemDestination.Balance.route) { BalanceScreen() }
             composable(ChemDestination.Practice.route) { PracticeScreen() }
             composable(ChemDestination.Progress.route) { ProgressScreen() }
             composable(ChemRoutes.TUTOR) {
                 TutorScreen(onBack = { navController.popBackStack() })
+            }
+            composable(ChemRoutes.CALCULATOR) {
+                CalculatorScreen(onBack = { navController.popBackStack() })
+            }
+            composable(
+                route = ChemRoutes.LEARN_TOOL_PATTERN,
+                arguments = listOf(navArgument(ChemRoutes.ARG_LEARN_TOOL) { type = NavType.StringType })
+            ) { entry ->
+                val tool = entry.arguments?.getString(ChemRoutes.ARG_LEARN_TOOL).orEmpty()
+                LearnToolScreen(tool = tool, onBack = { navController.popBackStack() })
             }
         }
     }

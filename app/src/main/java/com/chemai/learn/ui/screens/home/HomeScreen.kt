@@ -36,16 +36,15 @@ import com.chemai.learn.ui.theme.ChemAiPalette
 
 /**
  * The dashboard. Greets the user, offers quick access to the main sections and
- * provides a clearly separated entry point to the online AI tutor.
- *
- * The section screens are intentionally labelled "planned for a later stage" —
- * no placeholder buttons or fake content are shown.
+ * provides clearly separated entry points to the offline calculator and the
+ * online AI tutor.
  */
 @Composable
 fun HomeScreen(
     themeMode: ThemeMode,
     onCycleTheme: () -> Unit,
     onOpenTutor: () -> Unit,
+    onOpenCalculator: () -> Unit,
     onNavigate: (ChemDestination) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -93,6 +92,35 @@ fun HomeScreen(
         SectionHeader(title = stringResource(R.string.home_quick_access))
 
         QuickAccessGrid(onNavigate = onNavigate)
+
+        ChemCard(
+            modifier = Modifier.fillMaxWidth(),
+            accent = ChemAccents.Mint,
+            onClick = onOpenCalculator
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(ChemAiMetrics.SpacingMd)
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_science),
+                    contentDescription = null,
+                    tint = ChemAiPalette.InkSoft
+                )
+                Column {
+                    Text(
+                        text = stringResource(R.string.calculator_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = ChemAiPalette.Ink
+                    )
+                    Text(
+                        text = stringResource(R.string.home_calculator_subtitle),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = ChemAiPalette.InkMuted
+                    )
+                }
+            }
+        }
 
         ChemCard(
             modifier = Modifier.fillMaxWidth(),

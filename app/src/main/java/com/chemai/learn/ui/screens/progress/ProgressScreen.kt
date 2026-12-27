@@ -33,8 +33,7 @@ private const val SESSION_MILESTONE = 10
 
 /**
  * Progress section. Shows real numbers read from the offline Room store
- * (recorded study sessions). Richer analytics — mastery, streaks and
- * recommendations — are planned for a later stage.
+ * (recorded study sessions): a session count ring and total study time.
  */
 @Composable
 fun ProgressScreen(
@@ -93,10 +92,9 @@ fun ProgressScreen(
             }
         }
 
-        InfoBanner(
-            title = stringResource(R.string.planned_stage),
-            body = stringResource(R.string.progress_planned_body)
-        )
+        if (sessionCount == 0) {
+            InfoBanner(title = stringResource(R.string.progress_sessions_empty))
+        }
 
         Spacer(Modifier.height(ChemAiMetrics.SpacingLg))
     }
