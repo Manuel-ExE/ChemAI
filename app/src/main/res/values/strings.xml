@@ -1,0 +1,57 @@
+<resources>
+    <string name="app_name">ChemAI</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_learn">Learn</string>
+    <string name="nav_balance">Balance</string>
+    <string name="nav_practice">Practice</string>
+    <string name="nav_progress">Progress</string>
+
+    <!-- Home -->
+    <string name="home_greeting">Welcome back</string>
+    <string name="home_tagline">Your offline chemistry study companion</string>
+    <string name="home_tutor_title">AI Chemistry Tutor</string>
+    <string name="home_tutor_subtitle">Ask a question or snap a photo. Requires internet.</string>
+    <string name="home_offline_note">Balancing, notes, the periodic table, flashcards and practice all work offline.</string>
+    <string name="home_appearance">Appearance</string>
+    <string name="home_quick_access">Quick access</string>
+
+    <!-- Theme modes -->
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+
+    <string name="back">Back</string>
+
+    <!-- Section stubs (built in later stages) -->
+    <string name="learn_title">Learn</string>
+    <string name="learn_subtitle">Structured chemistry notes, topics and prerequisite paths.</string>
+    <string name="balance_title">Balance</string>
+    <string name="balance_subtitle">Balance chemical equations with step-by-step explanations.</string>
+    <string name="practice_title">Practice</string>
+    <string name="practice_subtitle">Quizzes, timed practice and WAEC/JAMB-style assessments.</string>
+    <string name="progress_title">Progress</string>
+    <string name="progress_subtitle">Mastery, streaks, study time and recommendations.</string>
+    <string name="planned_stage">Planned for a later stage</string>
+    <string name="learn_planned_body">Notes, topic lists and prerequisite learning paths are migrated here in a later stage.</string>
+    <string name="balance_planned_body">The step-by-step equation balancer (exact arithmetic, not AI) is built here in a later stage.</string>
+    <string name="practice_planned_body">Quizzes, spaced repetition and timed assessments are added here in a later stage.</string>
+    <string name="progress_planned_body">Mastery, streaks and recommendations are added here in a later stage. Sessions are already recorded offline.</string>
+
+    <!-- Tutor -->
+    <string name="tutor_title">AI Tutor</string>
+    <string name="tutor_online_notice">Online feature — your question is sent to the ChemAI service.</string>
+    <string name="tutor_hint">Ask a chemistry question…</string>
+    <string name="tutor_send">Send</string>
+    <string name="tutor_empty">Ask about a reaction, a formula, a concept or an exam question.</string>
+    <string name="tutor_attach">Attach image</string>
+    <string name="tutor_remove_attachment">Remove attachment</string>
+    <string name="tutor_attachment_ready">Attached: %1$s</string>
+    <string name="tutor_generate_image">Generate image</string>
+
+    <!-- Progress -->
+    <string name="progress_sessions_empty">No study sessions recorded yet.</string>
+    <string name="progress_sessions_label">Study sessions</string>
+    <string name="progress_study_time_label">Total time: %1$s</string>
+</resources>
