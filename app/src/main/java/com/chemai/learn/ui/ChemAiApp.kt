@@ -18,11 +18,15 @@ import com.chemai.learn.ui.navigation.ChemDestination
 import com.chemai.learn.ui.navigation.ChemRoutes
 import com.chemai.learn.ui.screens.balance.BalanceScreen
 import com.chemai.learn.ui.screens.calculator.CalculatorScreen
+import com.chemai.learn.ui.screens.curriculum.CurriculumScreen
 import com.chemai.learn.ui.screens.home.HomeScreen
 import com.chemai.learn.ui.screens.learn.LearnScreen
 import com.chemai.learn.ui.screens.learn.LearnToolScreen
+import com.chemai.learn.ui.screens.lesson.LessonScreen
+import com.chemai.learn.ui.screens.lesson.TopicQuizScreen
 import com.chemai.learn.ui.screens.practice.PracticeScreen
 import com.chemai.learn.ui.screens.progress.ProgressScreen
+import com.chemai.learn.ui.screens.review.ReviewScreen
 import com.chemai.learn.ui.screens.tutor.TutorScreen
 import com.chemai.learn.ui.theme.ChemAiPalette
 
@@ -64,11 +68,17 @@ fun ChemAiApp(
                     onOpenCalculator = { navController.navigate(ChemRoutes.CALCULATOR) },
                     onNavigate = { destination ->
                         navController.navigate(destination.route) { launchSingleTop = true }
-                    }
+                    },
+                    onOpenLesson = { topicId -> navController.navigate(ChemRoutes.lesson(topicId)) },
+                    onOpenReview = { navController.navigate(ChemRoutes.REVIEW) }
                 )
             }
             composable(ChemDestination.Learn.route) {
-                LearnScreen(onOpenTool = { tool -> navController.navigate(ChemRoutes.learnTool(tool)) })
+                LearnScreen(
+                    onOpenTool = { tool -> navController.navigate(ChemRoutes.learnTool(tool)) },
+                    onOpenCurriculum = { navController.navigate(ChemRoutes.CURRICULUM) },
+                    onOpenReview = { navController.navigate(ChemRoutes.REVIEW) }
+                )
             }
             composable(ChemDestination.Balance.route) { BalanceScreen() }
             composable(ChemDestination.Practice.route) { PracticeScreen() }
@@ -78,6 +88,35 @@ fun ChemAiApp(
             }
             composable(ChemRoutes.CALCULATOR) {
                 CalculatorScreen(onBack = { navController.popBackStack() })
+            }
+            composable(ChemRoutes.CURRICULUM) {
+                CurriculumScreen(
+                    onOpenLesson = { topicId -> navController.navigate(ChemRoutes.lesson(topicId)) },
+                    onBack = { navController.popBackStack() }
+                )
+            }
+            composable(ChemRoutes.REVIEW) {
+                ReviewScreen(onBack = { navController.popBackStack() })
+            }
+            composable(
+                route = ChemRoutes.LESSON_PATTERN,
+                arguments = listOf(navArgument(ChemRoutes.ARG_TOPIC_ID) { type = NavType.StringType })
+            ) { entry ->
+                val topicId = entry.arguments?.getString(ChemRoutes.ARG_TOPIC_ID).orEmpty()
+                LessonScreen(
+                    topicId = topicId,
+                    onBack = { navController.popBackStack() },
+                    onOpenLesson = { id -> navController.navigate(ChemRoutes.lesson(id)) },
+                    onStartQuiz = { id -> navController.navigate(ChemRoutes.quiz(id)) },
+                    onOpenReview = { navController.navigate(ChemRoutes.REVIEW) }
+                )
+            }
+            composable(
+                route = ChemRoutes.QUIZ_PATTERN,
+                arguments = listOf(navArgument(ChemRoutes.ARG_TOPIC_ID) { type = NavType.StringType })
+            ) { entry ->
+                val topicId = entry.arguments?.getString(ChemRoutes.ARG_TOPIC_ID).orEmpty()
+                TopicQuizScreen(topicId = topicId, onBack = { navController.popBackStack() })
             }
             composable(
                 route = ChemRoutes.LEARN_TOOL_PATTERN,

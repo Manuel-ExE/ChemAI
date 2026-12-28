@@ -3,6 +3,7 @@ package com.chemai.learn.di
 import android.content.Context
 import com.chemai.learn.data.ai.ChemAiClient
 import com.chemai.learn.data.local.ChemAiDatabase
+import com.chemai.learn.data.local.LearningRepository
 import com.chemai.learn.data.local.StudySessionRepository
 import com.chemai.learn.data.prefs.UserPreferencesRepository
 
@@ -18,6 +19,10 @@ class AppContainer(context: Context) {
 
     val studySessionRepository: StudySessionRepository by lazy {
         StudySessionRepository(database.studySessionDao())
+    }
+
+    val learningRepository: LearningRepository by lazy {
+        LearningRepository(database.learningDao())
     }
 
     val preferencesRepository: UserPreferencesRepository by lazy {

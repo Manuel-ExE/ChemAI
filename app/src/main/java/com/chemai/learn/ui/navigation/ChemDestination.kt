@@ -1,5 +1,6 @@
 package com.chemai.learn.ui.navigation
 
+import android.net.Uri
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.chemai.learn.R
@@ -31,6 +32,17 @@ enum class ChemDestination(
 object ChemRoutes {
     const val TUTOR = "tutor"
     const val CALCULATOR = "calculator"
+    const val CURRICULUM = "curriculum"
+    const val REVIEW = "review"
+
+    // Structured curriculum → a single lesson, parameterised by topic id.
+    const val ARG_TOPIC_ID = "topicId"
+    const val LESSON_PATTERN = "lesson/{$ARG_TOPIC_ID}"
+    fun lesson(topicId: String): String = "lesson/${Uri.encode(topicId)}"
+
+    // Topic quiz, parameterised by the same topic id.
+    const val QUIZ_PATTERN = "quiz/{$ARG_TOPIC_ID}"
+    fun quiz(topicId: String): String = "quiz/${Uri.encode(topicId)}"
 
     // Learn hub tools, opened through a single parameterised route.
     private const val LEARN_TOOL_BASE = "learn/tool"

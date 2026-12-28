@@ -1,0 +1,64 @@
+package com.chemai.learn.data.local
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface LearningDao {
+
+    // ---- Lesson progress -------------------------------------------------
+
+    @Query("SELECT * FROM lesson_progress")
+    fun observeAllProgress(): Flow<List<LessonProgressEntity>>
+
+    @Query("SELECT * FROM lesson_progress WHERE topicId = :topicId LIMIT 1")
+    suspend fun progressFor(topicId: String): LessonProgressEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertProgress(entity: LessonProgressEntity)
+
+    // ---- Flashcards (spaced repetition) ---------------------------------
+
+    @Query("SELECT COUNT(*) FROM flashcard_state")
+    fun observeCardCount(): Flow<Int>
+
+    @Query("SELECT * FROM flashcard_state")
+    fun observeAllCards(): Flow<List<FlashcardStateEntity>>
+
+    @Query("SELECT * FROM flashcard_state WHERE cardId = :cardId LIMIT 1")
+    suspend fun card(cardId: String): FlashcardStateEntity?
+
+    @Query("SELECT * FROM flashcard_state WHERE dueEpochDay <= :today ORDER BY dueEpochDay ASC, cardId ASC")
+    suspend fun dueCards(today: Long): List<FlashcardStateEntity>
+
+    @Query("SELECT COUNT(*) FROM flashcard_state WHERE dueEpochDay <= :today")
+    fun observeDueCount(today: Long): Flow<Int>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertCard(entity: FlashcardStateEntity)
+
+    // ---- Review history -------------------------------------------------
+
+    @Query("SELECT * FROM review_log ORDER BY reviewedAt DESC")
+    fun observeReviews(): Flow<List<ReviewLogEntity>>
+
+    @Query("SELECT DISTINCT epochDay FROM review_log")
+    fun observeReviewDays(): Flow<List<Long>>
+
+    @Insert
+    suspend fun insertReview(entity: ReviewLogEntity)
+
+    // ---- Quiz attempts --------------------------------------------------
+
+    @Query("SELECT * FROM quiz_attempt")
+    fun observeQuizAttempts(): Flow<List<QuizAttemptEntity>>
+
+    @Query("SELECT DISTINCT epochDay FROM quiz_attempt")
+    fun observeQuizDays(): Flow<List<Long>>
+
+    @Insert
+    suspend fun insertQuizAttempt(entity: QuizAttemptEntity)
+}

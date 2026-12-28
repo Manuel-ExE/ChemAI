@@ -32,6 +32,8 @@ import com.chemai.learn.ui.theme.ChemAiPalette
 @Composable
 fun LearnScreen(
     onOpenTool: (String) -> Unit,
+    onOpenCurriculum: () -> Unit,
+    onOpenReview: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -56,31 +58,59 @@ fun LearnScreen(
             )
         }
 
+        LearnEntryCard(
+            title = stringResource(R.string.learn_hub_curriculum_title),
+            subtitle = stringResource(R.string.learn_hub_curriculum_subtitle),
+            accent = ChemAccents.Mint,
+            onClick = onOpenCurriculum
+        )
+        LearnEntryCard(
+            title = stringResource(R.string.learn_hub_review_title),
+            subtitle = stringResource(R.string.learn_hub_review_subtitle),
+            accent = ChemAccents.Sky,
+            onClick = onOpenReview
+        )
+
         learnTools().forEach { tool ->
-            ChemCard(
-                modifier = Modifier.fillMaxWidth(),
+            LearnEntryCard(
+                title = stringResource(tool.titleRes),
+                subtitle = stringResource(tool.subtitleRes),
                 accent = tool.accent,
                 onClick = { onOpenTool(tool.id) }
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(tool.titleRes),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = ChemAiPalette.Ink
-                        )
-                        Spacer(Modifier.height(ChemAiMetrics.SpacingXs))
-                        Text(
-                            text = stringResource(tool.subtitleRes),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = ChemAiPalette.InkMuted
-                        )
-                    }
-                }
-            }
+            )
         }
 
         Spacer(Modifier.height(ChemAiMetrics.SpacingLg))
+    }
+}
+
+@Composable
+private fun LearnEntryCard(
+    title: String,
+    subtitle: String,
+    accent: ChemAccent,
+    onClick: () -> Unit
+) {
+    ChemCard(
+        modifier = Modifier.fillMaxWidth(),
+        accent = accent,
+        onClick = onClick
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = ChemAiPalette.Ink
+                )
+                Spacer(Modifier.height(ChemAiMetrics.SpacingXs))
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = ChemAiPalette.InkMuted
+                )
+            }
+        }
     }
 }
 

@@ -1,0 +1,53 @@
+package com.chemai.learn.data.local
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+/** Per-topic lesson completion state. */
+@Entity(tableName = "lesson_progress")
+data class LessonProgressEntity(
+    @PrimaryKey val topicId: String,
+    val completed: Boolean,
+    val lastViewedAt: Long
+)
+
+/**
+ * Persisted spaced-repetition state for a flashcard. One row per card; the
+ * scheduling fields mirror [com.chemai.learn.domain.srs.CardState].
+ */
+@Entity(tableName = "flashcard_state")
+data class FlashcardStateEntity(
+    @PrimaryKey val cardId: String,
+    val topicId: String,
+    val front: String,
+    val back: String,
+    val repetitions: Int,
+    val intervalDays: Int,
+    val easeMilli: Int,
+    val dueEpochDay: Long,
+    val lapses: Int
+)
+
+/** Immutable review history entry (used for streaks and analytics). */
+@Entity(tableName = "review_log")
+data class ReviewLogEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val cardId: String,
+    val topicId: String,
+    val rating: String,
+    val reviewedAt: Long,
+    val epochDay: Long,
+    val previousIntervalDays: Int,
+    val newIntervalDays: Int
+)
+
+/** A completed quiz attempt for a topic. */
+@Entity(tableName = "quiz_attempt")
+data class QuizAttemptEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val topicId: String,
+    val correct: Int,
+    val total: Int,
+    val answeredAt: Long,
+    val epochDay: Long
+)

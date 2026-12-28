@@ -134,4 +134,84 @@
     <string name="progress_sessions_empty">No study sessions recorded yet.</string>
     <string name="progress_sessions_label">Study sessions</string>
     <string name="progress_study_time_label">Total time: %1$s</string>
+
+    <!-- Curriculum -->
+    <string name="curriculum_title">Curriculum</string>
+    <string name="curriculum_subtitle">SS1–SS3, term by term. Tap a topic to open the full lesson.</string>
+    <string name="curriculum_topics">%1$d topics</string>
+    <string name="curriculum_empty">No topics in this term yet.</string>
+    <string name="curriculum_needs">%1$d prerequisites</string>
+
+    <!-- Lesson -->
+    <string name="lesson_not_found">Lesson not found</string>
+    <string name="lesson_prerequisites">Before you start</string>
+    <string name="lesson_prereq_hint">These foundational ideas make this topic easier. Revisit any you are unsure about.</string>
+    <string name="lesson_objectives">Learning objectives</string>
+    <string name="lesson_subtopics">Subtopics</string>
+    <string name="lesson_introduction">Introduction</string>
+    <string name="lesson_explanation">Detailed explanation</string>
+    <string name="lesson_definitions">Key definitions</string>
+    <string name="lesson_formulas">Formulas</string>
+    <string name="lesson_examples">Worked examples</string>
+    <string name="lesson_misconceptions">Common misconceptions</string>
+    <string name="lesson_exam_tips">Exam tips</string>
+    <string name="lesson_practice">Practice</string>
+    <string name="lesson_practice_count">%1$d practice questions available.</string>
+    <string name="lesson_start_quiz">Start quiz</string>
+    <string name="lesson_summary">Summary</string>
+    <string name="lesson_completed">Completed</string>
+    <string name="lesson_mark_complete">Mark as complete</string>
+    <string name="lesson_review_flashcards">Review flashcards</string>
+    <string name="lesson_review">Review</string>
+
+    <!-- Topic quiz -->
+    <string name="quiz_title">%1$s quiz</string>
+    <string name="quiz_empty">No practice questions for this topic yet.</string>
+    <string name="quiz_complete">Quiz complete</string>
+    <string name="quiz_score">You scored %1$d out of %2$d.</string>
+    <string name="quiz_all_correct">Excellent — every answer was correct.</string>
+    <string name="quiz_review_wrong">Review the questions you missed below.</string>
+    <string name="quiz_retry_incorrect">Retry %1$d incorrect</string>
+    <string name="quiz_retry_all">Retry all questions</string>
+    <string name="quiz_progress">Question %1$d of %2$d</string>
+    <string name="quiz_correct">Correct</string>
+    <string name="quiz_incorrect">Not quite</string>
+    <string name="quiz_next">Next question</string>
+    <string name="quiz_finish">Finish quiz</string>
+
+    <!-- Spaced-repetition review -->
+    <string name="review_title">Daily review</string>
+    <string name="review_loading">Preparing your cards…</string>
+    <string name="review_all_done">All done</string>
+    <string name="review_none_due">No cards are due right now. Come back later or study a new lesson.</string>
+    <string name="review_summary">You reviewed %1$d cards today. Great work!</string>
+    <string name="review_done_button">Back to dashboard</string>
+    <string name="review_progress">Card %1$d of %2$d</string>
+    <string name="review_tap">Tap to reveal the answer.</string>
+    <string name="review_grade_prompt">How well did you remember?</string>
+    <string name="review_again">Again</string>
+    <string name="review_hard">Hard</string>
+    <string name="review_good">Good</string>
+    <string name="review_easy">Easy</string>
+
+    <!-- Study dashboard -->
+    <string name="dashboard_title">Your study dashboard</string>
+    <string name="dashboard_streak">Study streak</string>
+    <string name="dashboard_days">%1$d day streak</string>
+    <string name="dashboard_progress_label">%1$d of %2$d topics complete</string>
+    <string name="dashboard_reviews_title">Today\'s reviews</string>
+    <string name="dashboard_reviews_due">%1$d cards due for review.</string>
+    <string name="dashboard_reviews_none">No reviews due — you are up to date.</string>
+    <string name="dashboard_start">Start learning</string>
+    <string name="dashboard_start_hint">Begin with your first topic to build your progress.</string>
+    <string name="dashboard_continue">Continue learning</string>
+    <string name="dashboard_recommended">Recommended next lesson</string>
+    <string name="dashboard_weak">Topics to strengthen</string>
+    <string name="dashboard_recent">Recently studied</string>
+
+    <!-- Learn hub — Stage 4 entries -->
+    <string name="learn_hub_curriculum_title">Curriculum</string>
+    <string name="learn_hub_curriculum_subtitle">Full SS1–SS3 lessons with prerequisites and practice.</string>
+    <string name="learn_hub_review_title">Daily review</string>
+    <string name="learn_hub_review_subtitle">Spaced-repetition flashcards scheduled for today.</string>
 </resources>
