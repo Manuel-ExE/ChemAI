@@ -156,6 +156,15 @@ object CurriculumCatalog {
     private val topicsById: Map<String, ChemTopic> = topics.associateBy { it.id }
     private val topicsByKey: Map<String, List<ChemTopic>> = topics.groupBy { it.contentKey }
 
+    /**
+     * The number of distinct conceptual content keys reachable across the 120
+     * syllabus topics. This is the correct denominator for coverage-based
+     * metrics (e.g. exam readiness): because several topics legitimately share a
+     * key, a fixed constant over-states the target and structurally caps the
+     * score below 100% even for a student who has covered everything.
+     */
+    val contentKeyCount: Int get() = topicsByKey.size
+
     /** Topic-identity prerequisite graph (topic id → prerequisite topic ids). */
     private val topicPrerequisiteGraph: Map<String, List<String>> =
         topics.associate { it.id to it.prerequisites }

@@ -52,7 +52,7 @@ class ExamPrepViewModel(repository: LearningRepository) : ViewModel() {
                 total = attempt.total
             )
         }
-        val analytics = ExamAnalytics.compute(records) { key ->
+        val analytics = ExamAnalytics.compute(records, CurriculumCatalog.contentKeyCount) { key ->
             CurriculumCatalog.topicForKey(key).title
         }
         ExamPrepState(

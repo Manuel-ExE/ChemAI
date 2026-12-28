@@ -16,7 +16,7 @@ class ExamAnalyticsTest {
 
     @Test
     fun emptyInputProducesNoReadiness() {
-        val result = ExamAnalytics.compute(emptyList())
+        val result = ExamAnalytics.compute(emptyList(), 40)
         assertEquals(0, result.attempts)
         assertEquals(0, result.questionsAnswered)
         assertEquals(0.0, result.accuracy, 0.0001)
@@ -31,7 +31,8 @@ class ExamAnalyticsTest {
             listOf(
                 record("mole", "SS1", correct = 3, total = 4),
                 record("mole", "SS1", correct = 1, total = 4)
-            )
+            ),
+            40
         )
         assertEquals(2, result.attempts)
         assertEquals(8, result.questionsAnswered)
@@ -41,12 +42,13 @@ class ExamAnalyticsTest {
 
     @Test
     fun readinessBlendsAccuracyAndCoverage() {
-        // Two distinct keys → coverage = 2 / 40.
+        // Two distinct keys covered out of a target of 40 → coverage = 2 / 40.
         val result = ExamAnalytics.compute(
             listOf(
                 record("mole", "SS1", correct = 2, total = 2),
                 record("gas", "SS2", correct = 2, total = 2)
-            )
+            ),
+            coverageTarget = 40
         )
         val expectedCoverage = 2.0 / 40.0
         assertEquals(expectedCoverage, result.coverage, 0.0001)
@@ -57,7 +59,7 @@ class ExamAnalyticsTest {
     @Test
     fun coverageIsCappedAtOne() {
         val records = (1..60).map { record("key$it", "SS1", correct = 1, total = 1) }
-        val result = ExamAnalytics.compute(records)
+        val result = ExamAnalytics.compute(records, 40)
         assertEquals(1.0, result.coverage, 0.0001)
     }
 
@@ -68,7 +70,8 @@ class ExamAnalyticsTest {
                 record("mole", "SS1", correct = 1, total = 2),
                 record("gas", "SS1", correct = 3, total = 4),
                 record("organic", "SS3", correct = 1, total = 1)
-            )
+            ),
+            40
         )
         val ss1 = result.byLevel.first { it.level == "SS1" }
         assertEquals(4, ss1.correct)
@@ -85,7 +88,8 @@ class ExamAnalyticsTest {
                 record("a", "SS1", correct = 1, total = 4), // 25%
                 record("b", "SS1", correct = 3, total = 4), // 75%
                 record("c", "SS1", correct = 0, total = 4)  // 0%
-            )
+            ),
+            40
         )
         val order = result.weakest.map { it.key }
         assertEquals(listOf("c", "a", "b"), order)
@@ -94,7 +98,7 @@ class ExamAnalyticsTest {
     @Test
     fun weakestIsLimitedToFiveTopicsAndLabelled() {
         val records = (1..10).map { record("key$it", "SS2", correct = it, total = 20) }
-        val result = ExamAnalytics.compute(records) { key -> "Topic $key" }
+        val result = ExamAnalytics.compute(records, 40) { key -> "Topic $key" }
         assertEquals(5, result.weakest.size)
         assertTrue(result.weakest.all { it.label.startsWith("Topic ") })
     }

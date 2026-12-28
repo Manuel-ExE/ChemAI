@@ -67,11 +67,26 @@ data class ExamAnalyticsResult(
  */
 object ExamAnalytics {
 
-    /** Attempting this many distinct topics counts as full syllabus coverage. */
-    private const val COVERAGE_TARGET = 40
+    /** How much of readiness comes from how accurate the student is. */
+    private const val ACCURACY_WEIGHT = 0.7
 
+    /** How much of readiness comes from how much of the syllabus is covered. */
+    private const val COVERAGE_WEIGHT = 0.3
+
+    /**
+     * Computes the analytics summary.
+     *
+     * @param coverageTarget the number of distinct content keys that can be
+     *   attempted across the syllabus — the denominator for coverage. It must be
+     *   the real reachable-key count (see `CurriculumCatalog.contentKeyCount`),
+     *   **not** a fixed constant. Because several topics legitimately share one
+     *   conceptual key, a hard-coded target over-states the maximum achievable
+     *   coverage and structurally caps readiness below 100% even for a perfect
+     *   student. A non-positive target is treated as "no measurable coverage".
+     */
     fun compute(
         records: List<AttemptRecord>,
+        coverageTarget: Int,
         labelFor: (String) -> String = { it }
     ): ExamAnalyticsResult {
         val questions = records.sumOf { it.total }
@@ -88,7 +103,8 @@ object ExamAnalytics {
             )
         }
 
-        val coverage = (byKey.size.toDouble() / COVERAGE_TARGET).coerceIn(0.0, 1.0)
+        val coverage = if (coverageTarget <= 0) 0.0
+        else (byKey.size.toDouble() / coverageTarget).coerceIn(0.0, 1.0)
 
         val byLevel = records.groupBy { it.level }
             .map { (level, list) -> LevelAccuracy(level, list.sumOf { it.correct }, list.sumOf { it.total }) }
@@ -99,7 +115,7 @@ object ExamAnalytics {
             .sortedWith(compareBy({ it.accuracy }, { it.key }))
             .take(5)
 
-        val readiness = (0.7 * accuracy + 0.3 * coverage).coerceIn(0.0, 1.0)
+        val readiness = (ACCURACY_WEIGHT * accuracy + COVERAGE_WEIGHT * coverage).coerceIn(0.0, 1.0)
 
         return ExamAnalyticsResult(
             attempts = records.size,

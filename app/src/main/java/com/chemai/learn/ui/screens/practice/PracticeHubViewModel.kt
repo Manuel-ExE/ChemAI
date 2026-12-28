@@ -38,7 +38,7 @@ class PracticeHubViewModel(repository: LearningRepository) : ViewModel() {
                 total = attempt.total
             )
         }
-        val analytics = ExamAnalytics.compute(records)
+        val analytics = ExamAnalytics.compute(records, CurriculumCatalog.contentKeyCount)
         val weakTopics = analytics.weakest
             .map { CurriculumCatalog.topicForKey(it.key) }
             .distinctBy { it.contentKey }
