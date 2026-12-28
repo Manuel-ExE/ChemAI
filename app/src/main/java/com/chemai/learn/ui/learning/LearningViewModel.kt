@@ -98,8 +98,10 @@ class LearningViewModel(private val repository: LearningRepository) : ViewModel(
         }
 
         val topics = CurriculumCatalog.topics
+        // A topic's prerequisites are topic identities, so completion is checked
+        // against the completed topic ids rather than the content keys.
         val recommended = topics.firstOrNull { topic ->
-            topic.id !in completedIds && topic.prerequisites.all { it in completedKeys }
+            topic.id !in completedIds && topic.prerequisites.all { it in completedIds }
         }
 
         val mostRecent = progress.maxByOrNull { it.lastViewedAt }

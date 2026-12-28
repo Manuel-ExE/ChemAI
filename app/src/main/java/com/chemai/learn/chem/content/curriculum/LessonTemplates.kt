@@ -1066,6 +1066,267 @@ object LessonTemplates {
                 q("The catalyst used in the Haber process is", listOf("vanadium(V) oxide", "iron", "platinum", "nickel"), 1, "Iron is the catalyst for ammonia synthesis."),
                 q("The Contact process manufactures", listOf("ammonia", "sulphuric acid", "nitric acid", "sodium hydroxide"), 1, "The Contact process makes sulphuric acid.")
             )
+        ),
+
+        "redox" to LessonTemplate(
+            subtopics = listOf("Oxidation and reduction", "Oxidation numbers", "Oxidising and reducing agents", "Redox in cells"),
+            objectives = listOf(
+                "Define oxidation and reduction in terms of electrons",
+                "Assign oxidation numbers to atoms in a species",
+                "Identify oxidising and reducing agents",
+                "Balance simple redox half-equations"
+            ),
+            definitions = listOf(
+                "Oxidation" to "The loss of electrons (or increase in oxidation number) by a species.",
+                "Reduction" to "The gain of electrons (or decrease in oxidation number) by a species.",
+                "Oxidising agent" to "A species that accepts electrons and is itself reduced.",
+                "Reducing agent" to "A species that donates electrons and is itself oxidised."
+            ),
+            formulas = listOf(
+                "Electron mnemonic" to "OIL RIG — Oxidation Is Loss, Reduction Is Gain of electrons",
+                "Oxidation numbers" to "Sum of oxidation numbers = overall charge of the species",
+                "Reduction half-equation" to "Fe³⁺ + e⁻ → Fe²⁺"
+            ),
+            workedExamples = listOf(
+                WorkedExample(
+                    title = "Assigning an oxidation number",
+                    problem = "Find the oxidation number of manganese in the permanganate ion MnO₄⁻.",
+                    steps = listOf(
+                        "Oxygen is normally −2, so four oxygen atoms contribute −8.",
+                        "The overall charge of the ion is −1.",
+                        "Let the oxidation number of Mn be x: x + (−8) = −1.",
+                        "Therefore x = +7, so manganese is +7 in MnO₄⁻."
+                    )
+                )
+            ),
+            misconceptions = listOf(
+                "Thinking oxidation always needs oxygen — it is defined by loss of electrons.",
+                "Believing the oxidising agent is itself oxidised; it is reduced as it accepts electrons."
+            ),
+            examTips = listOf(
+                "Justify oxidation and reduction with OIL RIG: name the electron loss or gain.",
+                "Balance half-equations for both atoms and charge, then combine them."
+            ),
+            practice = listOf(
+                q("Oxidation is the", listOf("gain of electrons", "loss of electrons", "gain of protons", "loss of neutrons"), 1, "Oxidation is loss of electrons (OIL RIG)."),
+                q("The oxidising agent in a redox reaction is the species that", listOf("loses electrons", "gains electrons", "gains protons", "forms a precipitate"), 1, "The oxidising agent accepts electrons and is reduced.")
+            )
+        ),
+
+        "energetics" to LessonTemplate(
+            subtopics = listOf("Exothermic and endothermic reactions", "Enthalpy change", "Heat of neutralisation", "Bond breaking and forming"),
+            objectives = listOf(
+                "Distinguish exothermic from endothermic reactions",
+                "Define enthalpy change",
+                "Calculate the heat of neutralisation from experimental data",
+                "Relate bond breaking and bond forming to enthalpy change"
+            ),
+            definitions = listOf(
+                "Enthalpy change (ΔH)" to "The heat energy transferred at constant pressure during a reaction.",
+                "Exothermic reaction" to "A reaction that releases heat to the surroundings (ΔH is negative).",
+                "Endothermic reaction" to "A reaction that absorbs heat from the surroundings (ΔH is positive).",
+                "Heat of neutralisation" to "The enthalpy change when one mole of water is formed from an acid and a base."
+            ),
+            formulas = listOf(
+                "Heat released" to "Q = mcΔT",
+                "Moles of water formed" to "n = c × V",
+                "Molar enthalpy change" to "ΔH = −Q / n"
+            ),
+            workedExamples = listOf(
+                WorkedExample(
+                    title = "Heat of neutralisation from a temperature rise",
+                    problem = "25.0 cm³ of 1.0 mol/dm³ HCl is mixed with 25.0 cm³ of 1.0 mol/dm³ NaOH; the temperature rises by 6.0 °C. Calculate the heat of neutralisation. (c = 4.2 J g⁻¹ °C⁻¹, density of solution = 1.0 g/cm³.)",
+                    steps = listOf(
+                        "Total volume = 50.0 cm³, so the mass of solution = 50.0 g.",
+                        "Heat released Q = mcΔT = 50.0 × 4.2 × 6.0 = 1260 J.",
+                        "Moles of water formed = c × V = 1.0 × 0.025 = 0.025 mol.",
+                        "ΔH = −Q / n = −1260 / 0.025 = −50400 J/mol = −50.4 kJ/mol."
+                    )
+                )
+            ),
+            misconceptions = listOf(
+                "Mixing up the signs of ΔH for exothermic and endothermic changes.",
+                "Forgetting to divide by the number of moles when finding a molar enthalpy change."
+            ),
+            examTips = listOf(
+                "Use the total mass of solution (not just the water) in Q = mcΔT.",
+                "Quote the answer in kJ mol⁻¹ with the correct sign."
+            ),
+            practice = listOf(
+                q("A reaction that releases heat to the surroundings is", listOf("endothermic", "exothermic", "neutral", "catalytic"), 1, "Exothermic reactions release heat."),
+                q("In Q = mcΔT, the symbol c stands for the", listOf("number of moles", "specific heat capacity", "concentration", "mass of water"), 1, "c is the specific heat capacity.")
+            )
+        ),
+
+        "qualitative" to LessonTemplate(
+            subtopics = listOf("Flame tests", "Tests for cations", "Tests for anions", "Identifying an unknown sample"),
+            objectives = listOf(
+                "Describe tests for common cations and anions",
+                "Interpret the colour and solubility of precipitates",
+                "Identify an unknown salt from its test results"
+            ),
+            definitions = listOf(
+                "Qualitative analysis" to "The identification of substances present in a sample, without measuring amounts.",
+                "Cation" to "A positively charged ion.",
+                "Anion" to "A negatively charged ion.",
+                "Precipitate" to "An insoluble solid formed when two solutions react."
+            ),
+            formulas = listOf(
+                "Test for CO₃²⁻" to "Add dilute acid → effervescence; gas turns limewater milky",
+                "Test for SO₄²⁻" to "Add BaCl₂ solution → white precipitate",
+                "Test for Cl⁻" to "Add AgNO₃ solution → white precipitate, soluble in ammonia",
+                "Test for Cu²⁺" to "Add NaOH solution → pale blue precipitate"
+            ),
+            workedExamples = listOf(
+                WorkedExample(
+                    title = "Identifying the anions in a sample",
+                    problem = "A solution gives a white precipitate with AgNO₃ that dissolves in ammonia, and a white precipitate with BaCl₂. Identify the anions present.",
+                    steps = listOf(
+                        "A white precipitate with AgNO₃ that dissolves in ammonia indicates chloride ions.",
+                        "A white precipitate with BaCl₂ indicates sulfate ions.",
+                        "Different reagents give different precipitates, so both tests are independent.",
+                        "The sample therefore contains both chloride and sulfate ions."
+                    )
+                )
+            ),
+            misconceptions = listOf(
+                "Confusing the carbonate test (dilute acid) with the sulfate test (barium chloride).",
+                "Ignoring the colour and solubility of a precipitate when identifying an ion."
+            ),
+            examTips = listOf(
+                "For every test state the reagent, the observation and the conclusion.",
+                "Note where a syllabus requires solubility in excess reagent."
+            ),
+            practice = listOf(
+                q("A white precipitate with silver nitrate that dissolves in ammonia indicates", listOf("sulfate", "chloride", "carbonate", "nitrate"), 1, "Silver chloride is white and soluble in ammonia."),
+                q("The gas that turns limewater milky in a carbonate test is", listOf("oxygen", "hydrogen", "carbon dioxide", "ammonia"), 2, "Carbon dioxide turns limewater milky.")
+            )
+        ),
+
+        "practical" to LessonTemplate(
+            subtopics = listOf("Apparatus and its uses", "Measurement and accuracy", "Planning a fair test", "Recording observations safely"),
+            objectives = listOf(
+                "Choose suitable apparatus for a task",
+                "Measure volume, mass and temperature accurately",
+                "Plan a safe, fair procedure",
+                "Record reliable observations and results"
+            ),
+            definitions = listOf(
+                "Accuracy" to "How close a measurement is to the true value.",
+                "Precision" to "How close repeated measurements are to one another.",
+                "Control variable" to "A quantity kept constant so that a test is fair.",
+                "Titration" to "A volumetric procedure measuring the volume of one solution that reacts exactly with another."
+            ),
+            formulas = listOf(
+                "Accurate fixed volume" to "Use a pipette for a fixed volume and a burette for a variable volume",
+                "Reading a burette" to "Read the bottom of the meniscus at eye level"
+            ),
+            workedExamples = listOf(
+                WorkedExample(
+                    title = "Planning a fair test",
+                    problem = "Plan an experiment to find how temperature affects the rate of reaction between sodium thiosulfate solution and dilute acid.",
+                    steps = listOf(
+                        "Choose the reaction and decide to follow a fixed volume and concentration of each reactant.",
+                        "Vary only the temperature as the independent variable.",
+                        "Measure the time for a fixed mark to become obscured as the dependent variable.",
+                        "Keep volumes, concentrations and the observer constant, and repeat each temperature for reliability."
+                    )
+                )
+            ),
+            misconceptions = listOf(
+                "Assuming more decimal places always means a more accurate result.",
+                "Reading a burette or pipette at the wrong eye level."
+            ),
+            examTips = listOf(
+                "Name apparatus precisely — burette, pipette, conical flask.",
+                "In a plan, state the variable changed, the variable measured and the variable controlled."
+            ),
+            practice = listOf(
+                q("The apparatus used to deliver a small fixed volume accurately is a", listOf("beaker", "measuring cylinder", "pipette", "test tube"), 2, "A pipette delivers an accurate fixed volume."),
+                q("A quantity kept constant in an experiment is the", listOf("dependent variable", "independent variable", "control variable", "anomaly"), 2, "The control variable is held constant for a fair test.")
+            )
+        ),
+
+        "environment" to LessonTemplate(
+            subtopics = listOf("Composition of air", "Air pollution", "Water pollution", "Greenhouse gases and waste"),
+            objectives = listOf(
+                "State the composition of clean air",
+                "Describe common air pollutants and their sources",
+                "Explain the effects of pollutants",
+                "Describe ways of reducing pollution"
+            ),
+            definitions = listOf(
+                "Pollutant" to "A substance present in the environment in a harmful amount.",
+                "Greenhouse gas" to "A gas that absorbs and re-emits infrared radiation, warming the atmosphere.",
+                "Acid rain" to "Rain made acidic by dissolved sulfur dioxide and nitrogen oxides."
+            ),
+            formulas = listOf(
+                "Acid rain from sulfur dioxide" to "SO₂ + H₂O + ½O₂ → H₂SO₄",
+                "Incomplete combustion" to "2C + O₂ → 2CO"
+            ),
+            workedExamples = listOf(
+                WorkedExample(
+                    title = "How sulfur dioxide causes acid rain",
+                    problem = "Explain how burning a sulfur-containing fossil fuel can cause acid rain, and give two harmful effects.",
+                    steps = listOf(
+                        "Sulfur in the fuel burns in oxygen to form sulfur dioxide.",
+                        "Sulfur dioxide dissolves in rain water and is oxidised to sulfuric acid.",
+                        "The acidic rain lowers the pH of soils and lakes.",
+                        "It can damage plants, harm fish and corrode limestone buildings."
+                    )
+                )
+            ),
+            misconceptions = listOf(
+                "Thinking carbon dioxide is the only greenhouse gas.",
+                "Confusing the greenhouse effect with the ozone hole."
+            ),
+            examTips = listOf(
+                "For each pollutant give its source and at least one effect.",
+                "Balance equations for the formation of acid rain."
+            ),
+            practice = listOf(
+                q("The gas mainly responsible for acid rain when fossil fuels are burned is", listOf("oxygen", "sulfur dioxide", "nitrogen", "argon"), 1, "Sulfur dioxide forms sulfuric acid in rain."),
+                q("Which gas is a product of incomplete combustion?", listOf("carbon dioxide", "carbon monoxide", "nitrogen", "helium"), 1, "Incomplete combustion produces carbon monoxide.")
+            )
+        ),
+
+        "revision" to LessonTemplate(
+            subtopics = listOf("Planning revision", "Using past questions", "Command words", "Managing examination time"),
+            objectives = listOf(
+                "Plan an effective revision timetable",
+                "Interpret command words in questions",
+                "Apply good examination technique",
+                "Manage time in an examination"
+            ),
+            definitions = listOf(
+                "Command word" to "A verb in a question (define, explain, calculate) that shows how detailed the answer must be.",
+                "Revision" to "The systematic review of learned material in preparation for an assessment."
+            ),
+            formulas = emptyList(),
+            workedExamples = listOf(
+                WorkedExample(
+                    title = "Interpreting command words",
+                    problem = "Contrast what is required by the command words 'state', 'explain' and 'calculate'.",
+                    steps = listOf(
+                        "'State' asks for a brief fact with no reason.",
+                        "'Explain' asks for a reason or a mechanism.",
+                        "'Calculate' asks for working and an answer with units.",
+                        "Match the depth of your answer to the command word and the marks available."
+                    )
+                )
+            ),
+            misconceptions = listOf(
+                "Writing a long answer for a question worth only one mark.",
+                "Failing to show working in a calculation question."
+            ),
+            examTips = listOf(
+                "Allocate time in proportion to the marks for each question.",
+                "Read the whole paper before you start writing."
+            ),
+            practice = listOf(
+                q("The command word 'explain' requires you to", listOf("give a single word", "give a reason", "draw a diagram", "calculate a value"), 1, "Explain means give reasons."),
+                q("Before starting an examination you should", listOf("answer question 1 first", "read the whole paper", "ignore the instructions", "guess the topics"), 1, "Reading the whole paper first helps you plan.")
+            )
         )
     )
 }

@@ -40,7 +40,13 @@ object CurriculumCatalog {
         "electrolysis" to listOf("base", "bonding"),
         "nuclear" to listOf("atom"),
         "titration" to listOf("mole", "acid", "base"),
-        "industry" to listOf("equilibrium", "mole")
+        "industry" to listOf("equilibrium", "mole"),
+        "redox" to listOf("atom", "bonding"),
+        "energetics" to listOf("acid", "base"),
+        "qualitative" to listOf("acid", "base"),
+        "practical" to listOf("titration"),
+        "environment" to emptyList(),
+        "revision" to emptyList()
     )
 
     /** Friendly titles for keys that do not correspond to a syllabus row by name. */
@@ -69,7 +75,13 @@ object CurriculumCatalog {
         "electrolysis" to "Electrolysis",
         "nuclear" to "Nuclear Chemistry",
         "titration" to "Volumetric Analysis",
-        "industry" to "Chemical Industries"
+        "industry" to "Chemical Industries",
+        "redox" to "Redox Reactions",
+        "energetics" to "Energy Changes in Reactions",
+        "qualitative" to "Qualitative Analysis",
+        "practical" to "Practical Chemistry",
+        "environment" to "Environmental Chemistry",
+        "revision" to "Revision and Examination"
     )
 
     val levels: List<String> = ChemistryContent.curriculum.map { it.level }
@@ -85,8 +97,11 @@ object CurriculumCatalog {
     private fun topicId(level: String, term: String, title: String): String =
         "${slug(title)}|${level.lowercase()}|${slug(term)}"
 
-    /** All syllabus topics, in syllabus order (class → term → topic). */
-    val topics: List<ChemTopic> = buildList {
+    /**
+     * Topics built first with empty prerequisites, so a topic can be indexed by
+     * title before the topic-level prerequisites are attached.
+     */
+    private val draftTopics: List<ChemTopic> = buildList {
         levels.forEach { level ->
             termsFor(level).forEach { term ->
                 CurriculumNotes.topicsFor(level, term).forEach { title ->
@@ -101,7 +116,7 @@ object CurriculumCatalog {
                             contentKey = key,
                             subtopics = template.subtopics,
                             objectives = template.objectives,
-                            prerequisites = prerequisiteGraph[key].orEmpty()
+                            prerequisites = emptyList()
                         )
                     )
                 }
@@ -109,8 +124,41 @@ object CurriculumCatalog {
         }
     }
 
+    /**
+     * Earliest topic id for each syllabus title. A prerequisite referenced by
+     * title always resolves to the earliest (foundational) occurrence.
+     */
+    private val topicIdByTitle: Map<String, String> = buildMap {
+        draftTopics.forEach { topic -> if (!containsKey(topic.title)) put(topic.title, topic.id) }
+    }
+
+    /**
+     * Earliest topic id for each conceptual content key, used only when a
+     * synthesised prerequisite topic (a "key:" id) has to be rebuilt with its
+     * own prerequisites expressed as real topic ids.
+     */
+    private val topicIdByKey: Map<String, String> = buildMap {
+        draftTopics.forEach { topic -> if (!containsKey(topic.contentKey)) put(topic.contentKey, topic.id) }
+    }
+
+    /**
+     * All syllabus topics, in syllabus order (class → term → topic), each
+     * carrying its own topic-level prerequisites as real topic ids. Prerequisites
+     * are declared per topic in [TopicPrerequisites] rather than inherited from a
+     * shared content key, so no topic can silently inherit an empty set.
+     */
+    val topics: List<ChemTopic> = draftTopics.map { topic ->
+        topic.copy(
+            prerequisites = TopicPrerequisites.forTitle(topic.title).mapNotNull { topicIdByTitle[it] }
+        )
+    }
+
     private val topicsById: Map<String, ChemTopic> = topics.associateBy { it.id }
     private val topicsByKey: Map<String, List<ChemTopic>> = topics.groupBy { it.contentKey }
+
+    /** Topic-identity prerequisite graph (topic id → prerequisite topic ids). */
+    private val topicPrerequisiteGraph: Map<String, List<String>> =
+        topics.associate { it.id to it.prerequisites }
 
     fun topicById(id: String): ChemTopic? = topicsById[id]
 
@@ -133,7 +181,12 @@ object CurriculumCatalog {
 
     fun prerequisiteKeysFor(key: String): List<String> = prerequisiteGraph[key].orEmpty()
 
-    fun prerequisiteGraphForResolver(): Map<String, List<String>> = prerequisiteGraph
+    /**
+     * The prerequisite graph the resolver walks: a directed graph over topic
+     * identities (topic id → prerequisite topic ids). Prerequisites are declared
+     * per topic, so the graph is acyclic and every referenced id is a real topic.
+     */
+    fun prerequisiteGraphForResolver(): Map<String, List<String>> = topicPrerequisiteGraph
 
     /** Resolves a conceptual key to a real syllabus topic (synthesised if absent). */
     fun topicForKey(key: String): ChemTopic =
@@ -145,7 +198,7 @@ object CurriculumCatalog {
             contentKey = key,
             subtopics = templateFor(key).subtopics,
             objectives = templateFor(key).objectives,
-            prerequisites = prerequisiteGraph[key].orEmpty()
+            prerequisites = prerequisiteGraph[key].orEmpty().mapNotNull { topicIdByKey[it] }
         )
 
     /** Rebuilds a synthesised (prerequisite-only) topic from its "key:" id. */
@@ -171,13 +224,17 @@ object CurriculumCatalog {
         else -> topicById(rawTopicId)?.contentKey
     }
 
-    /** Topics the student must understand before [topic]. */
+    /**
+     * Topics the student must understand before [topic]. The prerequisite
+     * references carried by a topic are topic *identities*, so they resolve
+     * through [topicById] to the actual prerequisite topics.
+     */
     fun prerequisitesOf(topic: ChemTopic): List<ChemTopic> =
-        topic.prerequisites.map { topicForKey(it) }
+        topic.prerequisites.mapNotNull { topicById(it) }
 
     /** Diagnostic questions drawn from the direct prerequisite lessons. */
     fun diagnosticFor(topic: ChemTopic): List<PracticeQuestion> =
-        topic.prerequisites.flatMap { key -> templateFor(key).practice }
+        prerequisitesOf(topic).flatMap { templateFor(it).practice }
 
     /** The general practice bank: every topic's own practice questions. */
     val practiceBank: List<Pair<ChemTopic, PracticeQuestion>> = buildList {
