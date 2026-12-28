@@ -215,12 +215,27 @@ object CurriculumCatalog {
     fun resolveTopic(topicId: String): ChemTopic? = topicById(topicId) ?: syntheticTopicFor(topicId)
 
     /**
-     * Normalises a stored id (a real topic id like "gas-laws|ss2|first-term" or
-     * a "key:gas" seed id) to its conceptual content key, so progress from a
-     * lesson, its quiz and its flashcards can be combined for mastery.
+     * The valid conceptual content keys. A content key names a shared idea
+     * (e.g. "mole", "redox") that several topics may reuse; the authoritative
+     * set is the keys of the shared [LessonTemplates].
+     */
+    private val validContentKeys: Set<String> = LessonTemplates.all.keys
+
+    /**
+     * Normalises a stored id to its conceptual content key, so progress from a
+     * lesson, its quiz and its flashcards can be combined for mastery. Accepts,
+     * in order of precedence:
+     *  - a "key:<key>" seed id (flashcards / synthesised prerequisite topics);
+     *  - a bare content key (e.g. "atom"), the form quiz attempts are stored in;
+     *  - a real syllabus topic id (e.g. "gas-laws|ss2|first-term").
+     * Anything that is neither a known key nor a known real topic returns null,
+     * so a stray or legacy id can never be attributed to a concept it does not
+     * belong to.
      */
     fun contentKeyOf(rawTopicId: String): String? = when {
-        rawTopicId.startsWith(SYNTHETIC_PREFIX) -> rawTopicId.removePrefix(SYNTHETIC_PREFIX)
+        rawTopicId.startsWith(SYNTHETIC_PREFIX) ->
+            rawTopicId.removePrefix(SYNTHETIC_PREFIX).takeIf { it in validContentKeys }
+        rawTopicId in validContentKeys -> rawTopicId
         else -> topicById(rawTopicId)?.contentKey
     }
 
