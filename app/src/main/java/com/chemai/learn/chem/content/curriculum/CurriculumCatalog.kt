@@ -120,6 +120,14 @@ object CurriculumCatalog {
     fun templateFor(key: String): LessonTemplate =
         LessonTemplates.all[key] ?: LessonTemplates.all.getValue("intro")
 
+    /**
+     * Resolves a topic to its teaching content, preferring the topic-specific
+     * lesson (one of the 120) and falling back to the shared conceptual
+     * template for any synthesised or unknown topic.
+     */
+    fun templateFor(topic: ChemTopic): LessonTemplate =
+        TopicLessons.forTopic(topic) ?: templateFor(topic.contentKey)
+
     fun bodyFor(key: String): String =
         CurriculumData.lessonBodies[key] ?: CurriculumData.lessonBodies.getValue("intro")
 
@@ -171,23 +179,23 @@ object CurriculumCatalog {
     fun diagnosticFor(topic: ChemTopic): List<PracticeQuestion> =
         topic.prerequisites.flatMap { key -> templateFor(key).practice }
 
-    /** The general practice bank (one template's questions per conceptual key). */
+    /** The general practice bank: every topic's own practice questions. */
     val practiceBank: List<Pair<ChemTopic, PracticeQuestion>> = buildList {
-        topics.map { it.contentKey }.distinct().forEach { key ->
-            val topic = topicForKey(key)
-            templateFor(key).practice.forEach { add(topic to it) }
+        topics.forEach { topic ->
+            practiceFor(topic).forEach { add(topic to it) }
         }
     }
 
     /** Questions attached to a specific topic. */
-    fun practiceFor(topic: ChemTopic): List<PracticeQuestion> = templateFor(topic.contentKey).practice
+    fun practiceFor(topic: ChemTopic): List<PracticeQuestion> = templateFor(topic).practice
 
     /** Builds the fully populated lesson for [topicId], or null if unknown. */
     fun lesson(topicId: String): LessonView? {
         val topic = resolveTopic(topicId) ?: return null
-        val template = templateFor(topic.contentKey)
-        val body = bodyFor(topic.contentKey)
-        val introduction = "This lesson introduces ${topic.title}. By the end you should be able to " +
+        val template = templateFor(topic)
+        val body = template.detailedExplanation ?: bodyFor(topic.contentKey)
+        val introduction = template.introduction
+            ?: "This lesson introduces ${topic.title}. By the end you should be able to " +
             template.objectives.firstOrNull().orEmpty().replaceFirstChar { it.lowercase() } + "."
         val summary = "You have studied ${topic.title}. Key ideas: " +
             template.definitions.joinToString("; ") { "${it.first} — ${it.second}" } +

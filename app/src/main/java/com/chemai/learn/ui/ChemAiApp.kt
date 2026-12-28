@@ -19,14 +19,20 @@ import com.chemai.learn.ui.navigation.ChemRoutes
 import com.chemai.learn.ui.screens.balance.BalanceScreen
 import com.chemai.learn.ui.screens.calculator.CalculatorScreen
 import com.chemai.learn.ui.screens.curriculum.CurriculumScreen
+import com.chemai.learn.ui.screens.exam.ExamHubScreen
+import com.chemai.learn.ui.screens.exam.ExamPrepScreen
+import com.chemai.learn.ui.screens.exam.ExamSessionScreen
 import com.chemai.learn.ui.screens.home.HomeScreen
 import com.chemai.learn.ui.screens.learn.LearnScreen
 import com.chemai.learn.ui.screens.learn.LearnToolScreen
 import com.chemai.learn.ui.screens.lesson.LessonScreen
 import com.chemai.learn.ui.screens.lesson.TopicQuizScreen
+import com.chemai.learn.ui.screens.practical.PracticalScreen
+import com.chemai.learn.ui.screens.practice.PracticeHubScreen
 import com.chemai.learn.ui.screens.practice.PracticeScreen
 import com.chemai.learn.ui.screens.progress.ProgressScreen
 import com.chemai.learn.ui.screens.review.ReviewScreen
+import com.chemai.learn.ui.screens.revision.RevisionScreen
 import com.chemai.learn.ui.screens.tutor.TutorScreen
 import com.chemai.learn.ui.theme.ChemAiPalette
 
@@ -77,7 +83,9 @@ fun ChemAiApp(
                 LearnScreen(
                     onOpenTool = { tool -> navController.navigate(ChemRoutes.learnTool(tool)) },
                     onOpenCurriculum = { navController.navigate(ChemRoutes.CURRICULUM) },
-                    onOpenReview = { navController.navigate(ChemRoutes.REVIEW) }
+                    onOpenReview = { navController.navigate(ChemRoutes.REVIEW) },
+                    onOpenExam = { navController.navigate(ChemRoutes.EXAM_HUB) },
+                    onOpenPractical = { navController.navigate(ChemRoutes.PRACTICAL) }
                 )
             }
             composable(ChemDestination.Balance.route) { BalanceScreen() }
@@ -97,6 +105,51 @@ fun ChemAiApp(
             }
             composable(ChemRoutes.REVIEW) {
                 ReviewScreen(onBack = { navController.popBackStack() })
+            }
+            composable(ChemRoutes.EXAM_HUB) {
+                ExamHubScreen(
+                    onBack = { navController.popBackStack() },
+                    onStartExam = { board -> navController.navigate(ChemRoutes.examSession(board)) },
+                    onOpenPrep = { navController.navigate(ChemRoutes.EXAM_PREP) },
+                    onOpenRevision = { navController.navigate(ChemRoutes.REVISION) },
+                    onOpenPractice = { navController.navigate(ChemRoutes.PRACTICE_HUB) }
+                )
+            }
+            composable(ChemRoutes.EXAM_PREP) {
+                ExamPrepScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenExam = { navController.navigate(ChemRoutes.EXAM_HUB) },
+                    onOpenRevision = { navController.navigate(ChemRoutes.REVISION) },
+                    onOpenPractical = { navController.navigate(ChemRoutes.PRACTICAL) }
+                )
+            }
+            composable(ChemRoutes.PRACTICAL) {
+                PracticalScreen(onBack = { navController.popBackStack() })
+            }
+            composable(ChemRoutes.REVISION) {
+                RevisionScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenTopic = { topicId -> navController.navigate(ChemRoutes.lesson(topicId)) }
+                )
+            }
+            composable(ChemRoutes.PRACTICE_HUB) {
+                PracticeHubScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenTopic = { topicId -> navController.navigate(ChemRoutes.quiz(topicId)) },
+                    onOpenRevision = { navController.navigate(ChemRoutes.REVISION) },
+                    onOpenExam = { navController.navigate(ChemRoutes.EXAM_HUB) }
+                )
+            }
+            composable(
+                route = ChemRoutes.EXAM_SESSION_PATTERN,
+                arguments = listOf(navArgument(ChemRoutes.ARG_BOARD) { type = NavType.StringType })
+            ) { entry ->
+                val board = entry.arguments?.getString(ChemRoutes.ARG_BOARD).orEmpty()
+                ExamSessionScreen(
+                    board = board,
+                    onBack = { navController.popBackStack() },
+                    onOpenPrep = { navController.navigate(ChemRoutes.EXAM_PREP) }
+                )
             }
             composable(
                 route = ChemRoutes.LESSON_PATTERN,

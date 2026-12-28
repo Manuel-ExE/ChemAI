@@ -35,6 +35,20 @@ object ChemRoutes {
     const val CURRICULUM = "curriculum"
     const val REVIEW = "review"
 
+    // Stage 5 — examination preparation.
+    const val EXAM_HUB = "exam"
+    const val EXAM_PREP = "exam/prep"
+    const val ARG_BOARD = "board"
+    const val EXAM_SESSION_PATTERN = "exam/session/{$ARG_BOARD}"
+    fun examSession(board: String): String = "exam/session/$board"
+
+    // Stage 5 — practical chemistry module and revision (bookmarks / wrong answers).
+    const val PRACTICAL = "practical"
+    const val REVISION = "revision"
+
+    // Stage 5 — topic-based / targeted practice hub.
+    const val PRACTICE_HUB = "practice/hub"
+
     // Structured curriculum → a single lesson, parameterised by topic id.
     const val ARG_TOPIC_ID = "topicId"
     const val LESSON_PATTERN = "lesson/{$ARG_TOPIC_ID}"

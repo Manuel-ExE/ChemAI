@@ -20,6 +20,9 @@ class LearningRepository(private val dao: LearningDao) {
     val cardCount: Flow<Int> = dao.observeCardCount()
     val reviews: Flow<List<ReviewLogEntity>> = dao.observeReviews()
     val quizAttempts: Flow<List<QuizAttemptEntity>> = dao.observeQuizAttempts()
+    val bookmarks: Flow<List<BookmarkEntity>> = dao.observeBookmarks()
+    val wrongAnswers: Flow<List<WrongAnswerEntity>> = dao.observeWrongAnswers()
+    val examAttempts: Flow<List<ExamAttemptEntity>> = dao.observeExamAttempts()
 
     /** Distinct study days (from reviews and quizzes) for streak calculation. */
     val activityDays: Flow<List<Long>> =
@@ -102,6 +105,68 @@ class LearningRepository(private val dao: LearningDao) {
                 correct = correct,
                 total = total,
                 answeredAt = System.currentTimeMillis(),
+                epochDay = today
+            )
+        )
+    }
+
+    // ---- Bookmarks ------------------------------------------------------
+
+    suspend fun isBookmarked(questionId: String): Boolean = dao.bookmark(questionId) != null
+
+    /** Adds the bookmark if absent, removes it if present. Returns the new state. */
+    suspend fun toggleBookmark(questionId: String, topicId: String): Boolean {
+        return if (dao.bookmark(questionId) == null) {
+            dao.upsertBookmark(
+                BookmarkEntity(
+                    questionId = questionId,
+                    topicId = topicId,
+                    addedAt = System.currentTimeMillis()
+                )
+            )
+            true
+        } else {
+            dao.deleteBookmark(questionId)
+            false
+        }
+    }
+
+    suspend fun removeBookmark(questionId: String) = dao.deleteBookmark(questionId)
+
+    // ---- Wrong answers --------------------------------------------------
+
+    suspend fun recordWrongAnswer(questionId: String, topicId: String, chosenIndex: Int, today: Long) {
+        dao.insertWrongAnswer(
+            WrongAnswerEntity(
+                questionId = questionId,
+                topicId = topicId,
+                chosenIndex = chosenIndex,
+                createdAt = System.currentTimeMillis(),
+                epochDay = today
+            )
+        )
+    }
+
+    suspend fun removeWrongAnswer(id: Long) = dao.deleteWrongAnswer(id)
+
+    suspend fun clearWrongAnswers() = dao.clearWrongAnswers()
+
+    // ---- Examination attempts -------------------------------------------
+
+    suspend fun recordExamAttempt(
+        board: String,
+        correct: Int,
+        total: Int,
+        durationSeconds: Int,
+        today: Long
+    ) {
+        dao.insertExamAttempt(
+            ExamAttemptEntity(
+                board = board,
+                correct = correct,
+                total = total,
+                durationSeconds = durationSeconds,
+                takenAt = System.currentTimeMillis(),
                 epochDay = today
             )
         )

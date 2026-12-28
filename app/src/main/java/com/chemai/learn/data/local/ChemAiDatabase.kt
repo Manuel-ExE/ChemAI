@@ -13,9 +13,12 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         LessonProgressEntity::class,
         FlashcardStateEntity::class,
         ReviewLogEntity::class,
-        QuizAttemptEntity::class
+        QuizAttemptEntity::class,
+        BookmarkEntity::class,
+        WrongAnswerEntity::class,
+        ExamAttemptEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class ChemAiDatabase : RoomDatabase() {
@@ -61,13 +64,40 @@ abstract class ChemAiDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * v2 → v3 adds the Stage 5 examination tables (bookmarks, recorded wrong
+         * answers and exam-simulator attempts). All existing data is preserved;
+         * only the new tables are created.
+         */
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `bookmark` (" +
+                        "`questionId` TEXT NOT NULL, `topicId` TEXT NOT NULL, `addedAt` INTEGER NOT NULL, " +
+                        "PRIMARY KEY(`questionId`))"
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `wrong_answer` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `questionId` TEXT NOT NULL, " +
+                        "`topicId` TEXT NOT NULL, `chosenIndex` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL, " +
+                        "`epochDay` INTEGER NOT NULL)"
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `exam_attempt` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `board` TEXT NOT NULL, " +
+                        "`correct` INTEGER NOT NULL, `total` INTEGER NOT NULL, `durationSeconds` INTEGER NOT NULL, " +
+                        "`takenAt` INTEGER NOT NULL, `epochDay` INTEGER NOT NULL)"
+                )
+            }
+        }
+
         fun build(context: Context): ChemAiDatabase =
             Room.databaseBuilder(
                 context.applicationContext,
                 ChemAiDatabase::class.java,
                 "chemai.db"
             )
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .build()
     }
 }

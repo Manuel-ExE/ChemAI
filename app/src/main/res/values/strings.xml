@@ -214,4 +214,10 @@
     <string name="learn_hub_curriculum_subtitle">Full SS1–SS3 lessons with prerequisites and practice.</string>
     <string name="learn_hub_review_title">Daily review</string>
     <string name="learn_hub_review_subtitle">Spaced-repetition flashcards scheduled for today.</string>
+
+    <!-- Learn hub — Stage 5 entries -->
+    <string name="learn_hub_exam_title">Examination preparation</string>
+    <string name="learn_hub_exam_subtitle">JAMB, WAEC and NECO practice, timed papers and readiness.</string>
+    <string name="learn_hub_practical_title">Practical chemistry</string>
+    <string name="learn_hub_practical_subtitle">Standard laboratory exercises with observations and precautions.</string>
 </resources>

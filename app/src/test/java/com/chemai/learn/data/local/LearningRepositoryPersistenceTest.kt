@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -23,6 +24,9 @@ private class FakeLearningDao : LearningDao {
     private val cards = MutableStateFlow<Map<String, FlashcardStateEntity>>(emptyMap())
     private val reviews = MutableStateFlow<List<ReviewLogEntity>>(emptyList())
     private val quizzes = MutableStateFlow<List<QuizAttemptEntity>>(emptyList())
+    private val bookmarks = MutableStateFlow<Map<String, BookmarkEntity>>(emptyMap())
+    private val wrongAnswers = MutableStateFlow<List<WrongAnswerEntity>>(emptyList())
+    private val examAttempts = MutableStateFlow<List<ExamAttemptEntity>>(emptyList())
 
     override fun observeAllProgress(): Flow<List<LessonProgressEntity>> = progress.map { it.values.toList() }
     override suspend fun progressFor(topicId: String): LessonProgressEntity? = progress.value[topicId]
@@ -55,6 +59,35 @@ private class FakeLearningDao : LearningDao {
         quizzes.map { list -> list.map { it.epochDay }.distinct() }
     override suspend fun insertQuizAttempt(entity: QuizAttemptEntity) {
         quizzes.value = quizzes.value + entity
+    }
+
+    override fun observeBookmarks(): Flow<List<BookmarkEntity>> =
+        bookmarks.map { m -> m.values.sortedByDescending { it.addedAt } }
+    override suspend fun bookmark(questionId: String): BookmarkEntity? = bookmarks.value[questionId]
+    override suspend fun upsertBookmark(entity: BookmarkEntity) {
+        bookmarks.value = bookmarks.value + (entity.questionId to entity)
+    }
+    override suspend fun deleteBookmark(questionId: String) {
+        bookmarks.value = bookmarks.value - questionId
+    }
+
+    override fun observeWrongAnswers(): Flow<List<WrongAnswerEntity>> =
+        wrongAnswers.map { list -> list.sortedByDescending { it.createdAt } }
+    override suspend fun insertWrongAnswer(entity: WrongAnswerEntity) {
+        val stored = entity.copy(id = (wrongAnswers.value.maxOfOrNull { it.id } ?: 0L) + 1)
+        wrongAnswers.value = wrongAnswers.value + stored
+    }
+    override suspend fun deleteWrongAnswer(id: Long) {
+        wrongAnswers.value = wrongAnswers.value.filterNot { it.id == id }
+    }
+    override suspend fun clearWrongAnswers() {
+        wrongAnswers.value = emptyList()
+    }
+
+    override fun observeExamAttempts(): Flow<List<ExamAttemptEntity>> =
+        examAttempts.map { list -> list.sortedByDescending { it.takenAt } }
+    override suspend fun insertExamAttempt(entity: ExamAttemptEntity) {
+        examAttempts.value = examAttempts.value + entity
     }
 }
 
@@ -157,5 +190,54 @@ class LearningRepositoryPersistenceTest {
 
         val days = repo.activityDays.first()
         assertEquals(setOf(today, today + 1), days.toSet())
+    }
+
+    @Test
+    fun bookmarkTogglePersistsAndRemoves() = runBlocking {
+        val dao = FakeLearningDao()
+        val repo = LearningRepository(dao)
+
+        assertFalse(repo.isBookmarked("q1"))
+        assertTrue(repo.toggleBookmark("q1", "key:atom"))
+        assertTrue(repo.isBookmarked("q1"))
+        assertEquals(1, repo.bookmarks.first().size)
+        assertEquals("q1", repo.bookmarks.first().single().questionId)
+
+        assertFalse(repo.toggleBookmark("q1", "key:atom"))
+        assertFalse(repo.isBookmarked("q1"))
+        assertTrue(repo.bookmarks.first().isEmpty())
+    }
+
+    @Test
+    fun wrongAnswersPersistAndCanBeRemovedOrCleared() = runBlocking {
+        val dao = FakeLearningDao()
+        val repo = LearningRepository(dao)
+
+        repo.recordWrongAnswer("q1", "key:atom", chosenIndex = 2, today = today)
+        repo.recordWrongAnswer("q2", "key:gas", chosenIndex = -1, today = today)
+
+        val stored = repo.wrongAnswers.first()
+        assertEquals(2, stored.size)
+        assertEquals(setOf("q1", "q2"), stored.map { it.questionId }.toSet())
+
+        repo.removeWrongAnswer(stored.first().id)
+        assertEquals(1, repo.wrongAnswers.first().size)
+
+        repo.clearWrongAnswers()
+        assertTrue(repo.wrongAnswers.first().isEmpty())
+    }
+
+    @Test
+    fun examAttemptPersists() = runBlocking {
+        val dao = FakeLearningDao()
+        val repo = LearningRepository(dao)
+
+        repo.recordExamAttempt("JAMB", correct = 30, total = 40, durationSeconds = 1200, today = today)
+
+        val attempts = repo.examAttempts.first()
+        assertEquals(1, attempts.size)
+        assertEquals("JAMB", attempts.first().board)
+        assertEquals(30, attempts.first().correct)
+        assertEquals(40, attempts.first().total)
     }
 }

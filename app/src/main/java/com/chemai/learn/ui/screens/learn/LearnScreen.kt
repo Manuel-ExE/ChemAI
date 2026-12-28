@@ -34,6 +34,8 @@ fun LearnScreen(
     onOpenTool: (String) -> Unit,
     onOpenCurriculum: () -> Unit,
     onOpenReview: () -> Unit,
+    onOpenExam: () -> Unit,
+    onOpenPractical: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -69,6 +71,18 @@ fun LearnScreen(
             subtitle = stringResource(R.string.learn_hub_review_subtitle),
             accent = ChemAccents.Sky,
             onClick = onOpenReview
+        )
+        LearnEntryCard(
+            title = stringResource(R.string.learn_hub_exam_title),
+            subtitle = stringResource(R.string.learn_hub_exam_subtitle),
+            accent = ChemAccents.Lavender,
+            onClick = onOpenExam
+        )
+        LearnEntryCard(
+            title = stringResource(R.string.learn_hub_practical_title),
+            subtitle = stringResource(R.string.learn_hub_practical_subtitle),
+            accent = ChemAccents.Peach,
+            onClick = onOpenPractical
         )
 
         learnTools().forEach { tool ->

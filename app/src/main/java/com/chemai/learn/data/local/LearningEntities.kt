@@ -51,3 +51,34 @@ data class QuizAttemptEntity(
     val answeredAt: Long,
     val epochDay: Long
 )
+
+/** A bookmarked examination/practice question (for later revision). */
+@Entity(tableName = "bookmark")
+data class BookmarkEntity(
+    @PrimaryKey val questionId: String,
+    val topicId: String,
+    val addedAt: Long
+)
+
+/** A recorded wrong answer, kept for focused revision until cleared. */
+@Entity(tableName = "wrong_answer")
+data class WrongAnswerEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val questionId: String,
+    val topicId: String,
+    val chosenIndex: Int,
+    val createdAt: Long,
+    val epochDay: Long
+)
+
+/** A completed examination-simulator attempt. */
+@Entity(tableName = "exam_attempt")
+data class ExamAttemptEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val board: String,
+    val correct: Int,
+    val total: Int,
+    val durationSeconds: Int,
+    val takenAt: Long,
+    val epochDay: Long
+)

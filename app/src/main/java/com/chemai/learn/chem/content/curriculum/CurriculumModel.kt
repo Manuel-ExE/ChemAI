@@ -29,7 +29,15 @@ data class LessonTemplate(
     val workedExamples: List<WorkedExample>,
     val misconceptions: List<String>,
     val examTips: List<String>,
-    val practice: List<PracticeQuestion>
+    val practice: List<PracticeQuestion>,
+    /**
+     * A topic-specific opening paragraph and in-depth explanation. When a
+     * template supplies these they are used verbatim by [CurriculumCatalog];
+     * the shared conceptual templates leave them blank and fall back to the
+     * generic introduction + ported lesson body.
+     */
+    val introduction: String? = null,
+    val detailedExplanation: String? = null
 )
 
 /** One syllabus topic: a class (SS1–SS3), a term and a lesson. */

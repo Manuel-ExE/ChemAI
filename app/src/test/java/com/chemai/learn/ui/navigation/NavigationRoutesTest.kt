@@ -61,4 +61,22 @@ class NavigationRoutesTest {
         assertEquals("learn/tool/notes", ChemRoutes.learnTool(ChemRoutes.TOOL_NOTES))
         assertTrue(ChemRoutes.LEARN_TOOL_PATTERN.startsWith("learn/tool/"))
     }
+
+    @Test
+    fun stageFiveExamRoutesAreParameterisedAndOutsideTheBottomBar() {
+        assertTrue(ChemRoutes.EXAM_SESSION_PATTERN.contains("{${ChemRoutes.ARG_BOARD}}"))
+        assertEquals("exam/session/JAMB", ChemRoutes.examSession("JAMB"))
+
+        val bottom = ChemDestination.bottomBarRoutes.toSet()
+        listOf(
+            ChemRoutes.EXAM_HUB,
+            ChemRoutes.EXAM_PREP,
+            ChemRoutes.EXAM_SESSION_PATTERN,
+            ChemRoutes.PRACTICAL,
+            ChemRoutes.REVISION,
+            ChemRoutes.PRACTICE_HUB
+        ).forEach { route ->
+            assertFalse("'$route' must not collide with a bottom-bar route", bottom.contains(route))
+        }
+    }
 }

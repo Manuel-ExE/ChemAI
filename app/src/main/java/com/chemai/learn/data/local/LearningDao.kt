@@ -61,4 +61,40 @@ interface LearningDao {
 
     @Insert
     suspend fun insertQuizAttempt(entity: QuizAttemptEntity)
+
+    // ---- Bookmarks ------------------------------------------------------
+
+    @Query("SELECT * FROM bookmark ORDER BY addedAt DESC")
+    fun observeBookmarks(): Flow<List<BookmarkEntity>>
+
+    @Query("SELECT * FROM bookmark WHERE questionId = :questionId LIMIT 1")
+    suspend fun bookmark(questionId: String): BookmarkEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertBookmark(entity: BookmarkEntity)
+
+    @Query("DELETE FROM bookmark WHERE questionId = :questionId")
+    suspend fun deleteBookmark(questionId: String)
+
+    // ---- Wrong answers --------------------------------------------------
+
+    @Query("SELECT * FROM wrong_answer ORDER BY createdAt DESC")
+    fun observeWrongAnswers(): Flow<List<WrongAnswerEntity>>
+
+    @Insert
+    suspend fun insertWrongAnswer(entity: WrongAnswerEntity)
+
+    @Query("DELETE FROM wrong_answer WHERE id = :id")
+    suspend fun deleteWrongAnswer(id: Long)
+
+    @Query("DELETE FROM wrong_answer")
+    suspend fun clearWrongAnswers()
+
+    // ---- Examination attempts -------------------------------------------
+
+    @Query("SELECT * FROM exam_attempt ORDER BY takenAt DESC")
+    fun observeExamAttempts(): Flow<List<ExamAttemptEntity>>
+
+    @Insert
+    suspend fun insertExamAttempt(entity: ExamAttemptEntity)
 }
