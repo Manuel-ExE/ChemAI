@@ -102,15 +102,47 @@ object ExamQuestionBank {
 
     /**
      * Revision-aware registry over [all]: (id, revision) → exact content.
-     * Every existing question is registered at revision 1.
+     * Every existing question is registered at revision 1, and the Stage
+     * 6.2-D.3C revision-2 replacements ([questionRevision2Replacements]) are
+     * registered on top. Registration is append-only and fails loudly on a
+     * duplicate (id, revision) pair, so a frozen revision can never be
+     * silently overwritten.
      */
     val revisions: QuestionRevisionRegistry = buildQuestionRevisionRegistry(all)
+        .also { registry ->
+            questionRevision2Replacements.forEach { replacement ->
+                val original = registry.byIdAndRevision(replacement.id, 1)
+                    ?: error("Revision-2 replacement names an unknown question id: ${replacement.id}")
+                check(
+                    replacement.topicId == original.topicId &&
+                        replacement.level == original.level &&
+                        replacement.term == original.term &&
+                        replacement.topicTitle == original.topicTitle &&
+                        replacement.contentKey == original.contentKey
+                ) {
+                    "Revision-2 replacement drifts out of scope for id=${replacement.id}"
+                }
+                registry.register(replacement)
+            }
+        }
+
+    /**
+     * The current (newest) revision of every question, in [all] order: the
+     * frozen revision-1 bank with each Stage 6.2-D.3C replacement swapped
+     * for its revision-2 content. [all] itself is never mutated — it stays
+     * the byte-identical frozen record of what every id originally meant,
+     * which is what historical (id, revision 1) records resolve against.
+     * Selection ([forLevel], [forBoard], [paper]) draws from here, so new
+     * papers and quizzes present the current revision of every question.
+     */
+    val current: List<ExamQuestion> = all.map { revisions.byId(it.id)!! }
 
     /**
      * Legacy id-only lookup, preserved unchanged for existing callers
-     * (bookmarks, wrong-answer records, revision screen). Returns the current
-     * (highest) revision for [id] — revision 1 for every existing question —
-     * or null for an unknown id. New code that needs an exact historical
+     * (bookmarks, wrong-answer records, the revision screen). Returns the current
+     * (highest) revision for [id] — revision 2 for the Stage 6.2-D.3C
+     * replacements, revision 1 otherwise — or null for an unknown id. New
+     * code that needs an exact historical
      * revision should use [byIdAndRevision] instead.
      */
     fun byId(id: String): ExamQuestion? = revisions.byId(id)
@@ -125,16 +157,17 @@ object ExamQuestionBank {
 
     val size: Int get() = all.size
 
-    /** Every question from the given class level. */
-    fun forLevel(level: String): List<ExamQuestion> = all.filter { it.level == level }
+    /** Every current-revision question from the given class level. */
+    fun forLevel(level: String): List<ExamQuestion> = current.filter { it.level == level }
 
-    /** Every question in scope for a board (the levels that board examines). */
-    fun forBoard(board: ExamBoard): List<ExamQuestion> = all.filter { it.level in board.levels }
+    /** Every current-revision question in scope for a board (the levels that board examines). */
+    fun forBoard(board: ExamBoard): List<ExamQuestion> = current.filter { it.level in board.levels }
 
     /**
-     * Builds a paper for [board]: a deterministic shuffle of the in-scope bank
-     * truncated to the board's objective count. A fixed [seed] makes the paper
-     * reproducible (used by the simulator's re-runs and by the unit tests).
+     * Builds a paper for [board]: a deterministic shuffle of the in-scope
+     * current-revision bank truncated to the board's objective count. A
+     * fixed [seed] makes the paper reproducible (used by the simulator's
+     * re-runs and by the unit tests).
      */
     fun paper(board: ExamBoard, seed: Long = 0L): List<ExamQuestion> {
         val pool = forBoard(board)

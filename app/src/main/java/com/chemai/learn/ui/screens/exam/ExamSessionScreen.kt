@@ -132,7 +132,7 @@ fun ExamSessionScreen(
                     style = MaterialTheme.typography.labelMedium,
                     color = if (isBookmarked) ChemAiPalette.Success else ChemAiPalette.InkMuted,
                     modifier = Modifier.clickable {
-                        viewModel.toggleBookmark(question.id, question.topicId)
+                        viewModel.toggleBookmark(question.id, question.topicId, question.revision)
                     }
                 )
             }

@@ -18,7 +18,7 @@ class TopicQuizViewModel(
 ) : ViewModel() {
 
     val questions: List<PracticeQuestion> =
-        CurriculumCatalog.resolveTopic(topicId)?.let { CurriculumCatalog.practiceFor(it) }.orEmpty()
+        CurriculumCatalog.resolveTopic(topicId)?.let { CurriculumCatalog.currentPracticeFor(it) }.orEmpty()
 
     private val contentKey: String? = CurriculumCatalog.resolveTopic(topicId)?.contentKey
 

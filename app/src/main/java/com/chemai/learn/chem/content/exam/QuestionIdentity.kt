@@ -78,7 +78,12 @@ class QuestionRevisionRegistry internal constructor(
             ?.value
 }
 
-/** Builds the registry holding the frozen revision 1 of every known question. */
+/**
+ * Builds the registry holding the frozen revision 1 of every known question.
+ * Stage 6.2-D.3C revision-2 replacements are registered on top of the
+ * returned registry by [ExamQuestionBank]; this builder stays rev-1-only so
+ * tests can construct isolated rev-1 registries.
+ */
 internal fun buildQuestionRevisionRegistry(questions: List<ExamQuestion>): QuestionRevisionRegistry {
     val byPair = LinkedHashMap<Pair<String, Int>, ExamQuestion>()
     questions.forEach { question ->

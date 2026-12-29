@@ -37,7 +37,10 @@ class ExamQuestionBankTest {
 
     @Test
     fun byIdRoundTripsEveryQuestion() {
-        ExamQuestionBank.all.forEach { question ->
+        // Stage 6.2-D.3C: `all` is the frozen revision-1 bank; id-only
+        // lookup returns the CURRENT revision, so round-trip against
+        // `current` (which equals `all` for unreplaced ids).
+        ExamQuestionBank.current.forEach { question ->
             assertEquals(question, ExamQuestionBank.byId(question.id))
         }
         assertTrue(ExamQuestionBank.byId("not-a-real-id") == null)

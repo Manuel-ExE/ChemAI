@@ -134,17 +134,26 @@ class QuestionIdentityTest {
     @Test
     fun everyLegacyIdResolvesAtRevision1WithExactContent() {
         baseline.forEach { row ->
-            val legacy = ExamQuestionBank.byId(row.id)
-            assertNotNull("legacy lookup failed for ${row.id}", legacy)
+            // Stage 6.2-D.3C: 32 ids now also carry a revision 2, so the
+            // legacy id-only lookup returns the CURRENT revision for those
+            // and revision 1 for the rest. Exact revision-1 content must
+            // still resolve verbatim for every id.
             val revised = ExamQuestionBank.byIdAndRevision(row.id, 1)
             assertNotNull("revision 1 lookup failed for ${row.id}", revised)
-            assertEquals(legacy, revised)
             assertEquals(1, revised!!.revision)
             assertEquals(row.prompt, revised.prompt)
             assertEquals(row.options, revised.options)
             assertEquals(row.correctIndex, revised.correctIndex)
             assertEquals(row.explanation, revised.explanation)
-            assertEquals(listOf(1), ExamQuestionBank.revisions.revisionsOf(row.id))
+            val legacy = ExamQuestionBank.byId(row.id)
+            assertNotNull("legacy lookup failed for ${row.id}", legacy)
+            if (row.id in QuestionRevisionsD3CTest.REPLACED_IDS) {
+                assertEquals(listOf(1, 2), ExamQuestionBank.revisions.revisionsOf(row.id))
+                assertEquals(2, legacy!!.revision)
+            } else {
+                assertEquals(legacy, revised)
+                assertEquals(listOf(1), ExamQuestionBank.revisions.revisionsOf(row.id))
+            }
         }
     }
 
@@ -154,7 +163,15 @@ class QuestionIdentityTest {
         assertNull(ExamQuestionBank.byId(""))
         assertNull(ExamQuestionBank.byIdAndRevision("not-a-real-id", 1))
         val known = baseline.first().id
+        // `known` (introduction-to-chemistry|ss1|first-term#0) was NOT
+        // replaced in D.3C, so it has no revision 2; revision 3 must not
+        // exist for any id either.
         assertNull(ExamQuestionBank.byIdAndRevision(known, 2))
+        // A replaced id does carry revision 2 — but never revision 3.
+        val replaced = "chemical-industries|ss1|first-term#0"
+        assertEquals(2, ExamQuestionBank.byIdAndRevision(replaced, 2)!!.revision)
+        assertNull(ExamQuestionBank.byIdAndRevision(known, 3))
+        assertNull(ExamQuestionBank.byIdAndRevision(replaced, 3))
         assertNull(ExamQuestionBank.byIdAndRevision(known, 0))
         assertNull(ExamQuestionBank.byIdAndRevision(known, -1))
         assertTrue(ExamQuestionBank.revisions.revisionsOf("not-a-real-id").isEmpty())

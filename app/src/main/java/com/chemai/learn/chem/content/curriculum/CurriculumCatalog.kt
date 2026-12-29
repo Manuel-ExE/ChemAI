@@ -3,6 +3,7 @@ package com.chemai.learn.chem.content.curriculum
 import com.chemai.learn.chem.content.ChemistryContent
 import com.chemai.learn.chem.content.CurriculumData
 import com.chemai.learn.chem.content.CurriculumNotes
+import com.chemai.learn.chem.content.exam.ExamQuestionBank
 
 /**
  * The structured SS1–SS3 curriculum: every syllabus topic resolved to a
@@ -258,17 +259,58 @@ object CurriculumCatalog {
 
     /** Diagnostic questions drawn from the direct prerequisite lessons. */
     fun diagnosticFor(topic: ChemTopic): List<PracticeQuestion> =
-        prerequisitesOf(topic).flatMap { templateFor(it).practice }
+        prerequisitesOf(topic).flatMap { currentPracticeFor(it) }
 
-    /** The general practice bank: every topic's own practice questions. */
+    /**
+     * The general practice bank: every topic's own practice questions,
+     * exactly as declared in the templates (frozen revision 1). NOTE:
+     * this property must NOT call [currentPracticeFor] — `practiceBank`
+     * is initialised while [ExamQuestionBank] is itself initialising
+     * from [practiceFor], and touching `ExamQuestionBank.current` here
+     * would create a circular-initialisation failure. It currently has
+     * no consumers; current-revision selection goes through
+     * [currentPracticeFor] / [ExamQuestionBank.current] instead.
+     */
     val practiceBank: List<Pair<ChemTopic, PracticeQuestion>> = buildList {
         topics.forEach { topic ->
             practiceFor(topic).forEach { add(topic to it) }
         }
     }
 
-    /** Questions attached to a specific topic. */
+    /**
+     * Questions attached to a specific topic, exactly as declared in the
+     * lesson templates. This is the frozen revision-1 source from which
+     * [ExamQuestionBank] builds the historical bank; current-question
+     * selection must use [currentPracticeFor] instead.
+     */
     fun practiceFor(topic: ChemTopic): List<PracticeQuestion> = templateFor(topic).practice
+
+    /**
+     * Current-revision practice questions for [topic] (Stage 6.2-D.3C): the
+     * same questions in the same order, but each one resolved through the
+     * revision registry, so a question with a newer published revision
+     * presents its current content. Topic quizzes and diagnostics draw
+     * from here; the frozen revision-1 record stays available through
+     * [ExamQuestionBank.byIdAndRevision] for historical student records.
+     */
+    fun currentPracticeFor(topic: ChemTopic): List<PracticeQuestion> {
+        val currentById = ExamQuestionBank.current
+            .filter { it.topicId == topic.id }
+            .associateBy { it.id }
+        return templateFor(topic).practice.mapIndexed { index, question ->
+            val current = currentById["${topic.id}#$index"]
+            if (current == null) {
+                question
+            } else {
+                PracticeQuestion(
+                    prompt = current.prompt,
+                    options = current.options,
+                    correctIndex = current.correctIndex,
+                    explanation = current.explanation
+                )
+            }
+        }
+    }
 
     /** Builds the fully populated lesson for [topicId], or null if unknown. */
     fun lesson(topicId: String): LessonView? {

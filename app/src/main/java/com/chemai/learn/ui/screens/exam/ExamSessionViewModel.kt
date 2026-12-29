@@ -32,8 +32,8 @@ class ExamSessionViewModel(
         .map { list -> list.map { it.questionId }.toSet() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
-    fun toggleBookmark(questionId: String, topicId: String) {
-        viewModelScope.launch { repository.toggleBookmark(questionId, topicId) }
+    fun toggleBookmark(questionId: String, topicId: String, questionRevision: Int = 1) {
+        viewModelScope.launch { repository.toggleBookmark(questionId, topicId, questionRevision) }
     }
 
     /**

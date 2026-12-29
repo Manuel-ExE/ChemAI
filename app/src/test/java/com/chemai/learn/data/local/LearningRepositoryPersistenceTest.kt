@@ -18,8 +18,9 @@ import org.junit.Test
  * In-memory [LearningDao] used to exercise the offline [LearningRepository]
  * against the real persistence contract without needing a device or Room:
  * it stores exactly what Room would, so scheduling/progress survives a reload.
+ * Shared with other tests in this package (Stage 6.2-D.3C revision tests).
  */
-private class FakeLearningDao : LearningDao {
+class FakeLearningDao : LearningDao {
     private val progress = MutableStateFlow<Map<String, LessonProgressEntity>>(emptyMap())
     private val cards = MutableStateFlow<Map<String, FlashcardStateEntity>>(emptyMap())
     private val reviews = MutableStateFlow<List<ReviewLogEntity>>(emptyList())
