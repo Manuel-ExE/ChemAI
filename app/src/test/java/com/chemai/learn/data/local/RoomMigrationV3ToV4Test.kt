@@ -106,8 +106,15 @@ class RoomMigrationV3ToV4Test {
     /** Creates a populated v3 database file at [target] from the v3 fixture. */
     private fun createPopulatedV3File(target: File) {
         target.parentFile?.mkdirs()
-        if (target.exists()) target.delete()
-        DriverManager.getConnection("jdbc:sqlite:${target.absolutePath}").use { conn ->
+        // Seed into a private temp file first, then copy into place. Seeding
+        // directly at the Room path risks colliding with Robolectric's
+        // SQLite runtime (stale -wal/-shm sidecars from a previous test
+        // opening the same path), which surfaces as a JDBC SQLException on
+        // connect. The temp file is fully closed (journal checkpointed)
+        // before the copy, so only the main DB file is ever handed to Room.
+        val seedFile = File.createTempFile("chemai-v3-seed", ".db")
+        try {
+            openSqlite(seedFile).use { conn ->
             val v3Text = javaClass.getResourceAsStream(
                 "/schemas/com.chemai.learn.data.local.ChemAiDatabase/3.json"
             )!!.bufferedReader().readText()
@@ -129,16 +136,54 @@ class RoomMigrationV3ToV4Test {
                 st.executeUpdate("PRAGMA user_version = 3")
             }
             seedV3(conn)
+            }
+            deleteSidecars(target)
+            seedFile.inputStream().use { input ->
+                target.outputStream().use { output -> input.copyTo(output) }
+            }
+        } finally {
+            seedFile.delete()
+            deleteSidecars(seedFile)
         }
+    }
+
+    /** Deletes a SQLite database's WAL/SHM sidecar files, if present. */
+    private fun deleteSidecars(db: File) {
+        File("${db.absolutePath}-wal").delete()
+        File("${db.absolutePath}-shm").delete()
+        File("${db.absolutePath}-journal").delete()
+    }
+
+    /**
+     * Opens a JDBC SQLite connection, retrying briefly on transient
+     * "database is locked" style failures and rethrowing with the file path
+     * in the message so any recurrence is diagnosable from CI logs alone.
+     */
+    private fun openSqlite(file: File): Connection {
+        var last: Exception? = null
+        repeat(5) { attempt ->
+            try {
+                return DriverManager.getConnection("jdbc:sqlite:${file.absolutePath}")
+            } catch (e: Exception) {
+                last = e
+                if (attempt < 4) Thread.sleep(200L * (attempt + 1))
+            }
+        }
+        throw java.sql.SQLException(
+            "Could not open SQLite file ${file.absolutePath}: ${last?.message}", last
+        )
     }
 
     @Test
     fun migrateV3ToV4PreservesAllStudentDataAndAssignsRevision1() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
-        val dbFile = context.getDatabasePath(TEST_DB)
+        // Unique DB name per test: the two tests must never share a path,
+        // or the second Room open can collide with the first test's
+        // still-flushing WAL sidecars under Robolectric.
+        val dbFile = context.getDatabasePath(DB_PRESERVES)
         createPopulatedV3File(dbFile)
 
-        val room = Room.databaseBuilder(context, ChemAiDatabase::class.java, TEST_DB)
+        val room = Room.databaseBuilder(context, ChemAiDatabase::class.java, DB_PRESERVES)
             .addMigrations(ChemAiDatabase.MIGRATION_3_4)
             .build()
         try {
@@ -188,6 +233,7 @@ class RoomMigrationV3ToV4Test {
             assertEquals(1_700_000_600_000L, progress.single().lastViewedAt)
         } finally {
             room.close()
+            deleteSidecars(dbFile)
             dbFile.delete()
         }
     }
@@ -195,10 +241,10 @@ class RoomMigrationV3ToV4Test {
     @Test
     fun migratedDatabaseResolvesRevision1AndRejectsUnknownRevisions() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
-        val dbFile = context.getDatabasePath(TEST_DB)
+        val dbFile = context.getDatabasePath(DB_RESOLVES)
         createPopulatedV3File(dbFile)
 
-        val room = Room.databaseBuilder(context, ChemAiDatabase::class.java, TEST_DB)
+        val room = Room.databaseBuilder(context, ChemAiDatabase::class.java, DB_RESOLVES)
             .addMigrations(ChemAiDatabase.MIGRATION_3_4)
             .build()
         try {
@@ -233,11 +279,13 @@ class RoomMigrationV3ToV4Test {
             assertNull(dao.bookmark("synthetic-q", 1))
         } finally {
             room.close()
+            deleteSidecars(dbFile)
             dbFile.delete()
         }
     }
 
     private companion object {
-        const val TEST_DB = "migration-test-3-to-4"
+        const val DB_PRESERVES = "migration-test-3-to-4-preserves"
+        const val DB_RESOLVES = "migration-test-3-to-4-resolves"
     }
 }
