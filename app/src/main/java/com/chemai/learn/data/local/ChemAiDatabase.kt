@@ -106,7 +106,7 @@ abstract class ChemAiDatabase : RoomDatabase() {
          * student bookmarks a question, not a revision of it), and no
          * destructive-migration fallback is registered anywhere.
          */
-        private val MIGRATION_3_4 = object : Migration(3, 4) {
+        internal val MIGRATION_3_4 = object : Migration(3, 4) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(
                     "ALTER TABLE `bookmark` ADD COLUMN `questionRevision` INTEGER NOT NULL DEFAULT 1"

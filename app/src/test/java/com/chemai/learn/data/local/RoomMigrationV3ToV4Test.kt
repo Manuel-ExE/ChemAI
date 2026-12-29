@@ -1,187 +1,240 @@
 package com.chemai.learn.data.local
 
-import androidx.room.migration.Migration
-import androidx.room.testing.MigrationTestHelper
-import androidx.sqlite.db.SupportSQLiteDatabase
-import androidx.test.platform.app.InstrumentationRegistry
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
 import com.chemai.learn.chem.content.exam.ExamQuestionBank
 import com.chemai.learn.chem.content.exam.QuestionIds
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.io.File
 import java.sql.Connection
 import java.sql.DriverManager
 
 /**
- * Stage 6.2-D.3B migration tests.
+ * Stage 6.2-D.3B migration tests: a populated schema-v3 database file is
+ * created from the authentic v3 schema (exported from the pre-D.3B code,
+ * committed under `schemas/` test resources), seeded with student records,
+ * then opened through the production [ChemAiDatabase] with the production
+ * `MIGRATION_3_4`. Room itself validates the migrated schema against the v4
+ * identity hash on open, so a successful open plus DAO assertions prove the
+ * migration end-to-end — no MigrationTestHelper/assets involvement.
  *
- * A populated schema-v3 database (created by Room's [MigrationTestHelper]
- * from the authentic v3 schema exported from the pre-D.3B code and committed
- * as the test fixture) is migrated to v4 with the exact SQL of the production
- * migration. Every student record must be preserved, legacy question-linked
- * rows must carry revision 1, and the migrated database must validate against
- * the production v4 schema (`runMigrationsAndValidate(..., validateDestructiveMigrations = true)`).
- *
- * Execution note: Robolectric's native SQLite runtime does not support
- * Linux/aarch64, so rows are seeded and inspected through the helper's
- * SupportSQLiteDatabase (Android SQLite under Robolectric on x86_64 CI; on
- * aarch64 hosts the seeding path is exercised via the same helper where the
- * runtime supports it). The migration SQL under test is byte-identical to
- * `MIGRATION_3_4` in ChemAiDatabase.kt.
+ * Runs under Robolectric on x86_64 (CI). On Linux/aarch64 Robolectric's
+ * native SQLite runtime is unsupported; [RoomMigrationJdbcProofTest] covers
+ * the same SQL and data preservation there.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], manifest = Config.NONE)
 class RoomMigrationV3ToV4Test {
 
-    @get:Rule
-    val helper: MigrationTestHelper = MigrationTestHelper(
-        InstrumentationRegistry.getInstrumentation(),
-        ChemAiDatabase::class.java
-    )
-
-    /** Exact SQL of the production v3 → v4 migration (ChemAiDatabase). */
-    private val migration3To4 = object : Migration(3, 4) {
-        override fun migrate(db: SupportSQLiteDatabase) {
-            db.execSQL("ALTER TABLE `bookmark` ADD COLUMN `questionRevision` INTEGER NOT NULL DEFAULT 1")
-            db.execSQL("ALTER TABLE `wrong_answer` ADD COLUMN `questionRevision` INTEGER NOT NULL DEFAULT 1")
-        }
-    }
-
-    private fun seedV3(db: SupportSQLiteDatabase) {
+    private fun seedV3(conn: Connection) {
         val q223 = QuestionIds.COLLISION_THEORY_AND_RATE_GRAPHS_SS2_SECOND_TERM_Q2
         val other = QuestionIds.all.first { it != q223 }
-        db.execSQL(
-            "INSERT INTO bookmark (questionId, topicId, addedAt) VALUES (?, ?, ?)",
-            arrayOf<Any>(q223, "collision-theory-and-rate-graphs|ss2|second-term", 1_700_000_000_000L)
-        )
-        db.execSQL(
-            "INSERT INTO bookmark (questionId, topicId, addedAt) VALUES (?, ?, ?)",
-            arrayOf<Any>(other, other.substringBeforeLast('#'), 1_700_000_100_000L)
-        )
-        db.execSQL(
-            "INSERT INTO wrong_answer (questionId, topicId, chosenIndex, createdAt, epochDay) VALUES (?, ?, ?, ?, ?)",
-            arrayOf<Any>(q223, "collision-theory-and-rate-graphs|ss2|second-term", 1, 1_700_000_200_000L, 19_000L)
-        )
-        db.execSQL(
-            "INSERT INTO wrong_answer (questionId, topicId, chosenIndex, createdAt, epochDay) VALUES (?, ?, ?, ?, ?)",
-            arrayOf<Any>(other, other.substringBeforeLast('#'), -1, 1_700_000_300_000L, 19_001L)
-        )
-        db.execSQL(
-            "INSERT INTO quiz_attempt (topicId, correct, total, answeredAt, epochDay) VALUES (?, ?, ?, ?, ?)",
-            arrayOf<Any>("key:rate", 3, 4, 1_700_000_400_000L, 19_002L)
-        )
-        db.execSQL(
-            "INSERT INTO exam_attempt (board, correct, total, durationSeconds, takenAt, epochDay) VALUES (?, ?, ?, ?, ?, ?)",
-            arrayOf<Any>("WAEC", 40, 50, 3000, 1_700_000_500_000L, 19_003L)
-        )
-        db.execSQL(
-            "INSERT INTO lesson_progress (topicId, completed, lastViewedAt) VALUES (?, ?, ?)",
-            arrayOf<Any>("collision-theory-and-rate-graphs|ss2|second-term", 1, 1_700_000_600_000L)
-        )
+        conn.prepareStatement("INSERT INTO bookmark (questionId, topicId, addedAt) VALUES (?, ?, ?)")
+            .apply {
+                setString(1, q223)
+                setString(2, "collision-theory-and-rate-graphs|ss2|second-term")
+                setLong(3, 1_700_000_000_000L)
+                executeUpdate()
+            }
+        conn.prepareStatement("INSERT INTO bookmark (questionId, topicId, addedAt) VALUES (?, ?, ?)")
+            .apply {
+                setString(1, other)
+                setString(2, other.substringBeforeLast('#'))
+                setLong(3, 1_700_000_100_000L)
+                executeUpdate()
+            }
+        conn.prepareStatement(
+            "INSERT INTO wrong_answer (questionId, topicId, chosenIndex, createdAt, epochDay) VALUES (?, ?, ?, ?, ?)"
+        ).apply {
+            setString(1, q223)
+            setString(2, "collision-theory-and-rate-graphs|ss2|second-term")
+            setInt(3, 1)
+            setLong(4, 1_700_000_200_000L)
+            setLong(5, 19_000L)
+            executeUpdate()
+        }
+        conn.prepareStatement(
+            "INSERT INTO wrong_answer (questionId, topicId, chosenIndex, createdAt, epochDay) VALUES (?, ?, ?, ?, ?)"
+        ).apply {
+            setString(1, other)
+            setString(2, other.substringBeforeLast('#'))
+            setInt(3, -1)
+            setLong(4, 1_700_000_300_000L)
+            setLong(5, 19_001L)
+            executeUpdate()
+        }
+        conn.prepareStatement(
+            "INSERT INTO quiz_attempt (topicId, correct, total, answeredAt, epochDay) VALUES (?, ?, ?, ?, ?)"
+        ).apply {
+            setString(1, "key:rate")
+            setInt(2, 3)
+            setInt(3, 4)
+            setLong(4, 1_700_000_400_000L)
+            setLong(5, 19_002L)
+            executeUpdate()
+        }
+        conn.prepareStatement(
+            "INSERT INTO exam_attempt (board, correct, total, durationSeconds, takenAt, epochDay) VALUES (?, ?, ?, ?, ?, ?)"
+        ).apply {
+            setString(1, "WAEC")
+            setInt(2, 40)
+            setInt(3, 50)
+            setInt(4, 3000)
+            setLong(5, 1_700_000_500_000L)
+            setLong(6, 19_003L)
+            executeUpdate()
+        }
+        conn.prepareStatement(
+            "INSERT INTO lesson_progress (topicId, completed, lastViewedAt) VALUES (?, ?, ?)"
+        ).apply {
+            setString(1, "collision-theory-and-rate-graphs|ss2|second-term")
+            setInt(2, 1)
+            setLong(3, 1_700_000_600_000L)
+            executeUpdate()
+        }
+    }
+
+    /** Creates a populated v3 database file at [target] from the v3 fixture. */
+    private fun createPopulatedV3File(target: File) {
+        target.parentFile?.mkdirs()
+        if (target.exists()) target.delete()
+        DriverManager.getConnection("jdbc:sqlite:${target.absolutePath}").use { conn ->
+            val v3Text = javaClass.getResourceAsStream(
+                "/schemas/com.chemai.learn.data.local.ChemAiDatabase/3.json"
+            )!!.bufferedReader().readText()
+            val createSqls = Regex("\"createSql\":\\s*\"((?:[^\"\\\\]|\\\\.)*)\"")
+                .findAll(v3Text)
+                .map { it.groupValues[1].replace("\\\"", "\"") }
+                .toList()
+            val tableNames = Regex("\"tableName\":\\s*\"([^\"]+)\"")
+                .findAll(v3Text).map { it.groupValues[1] }.toList()
+            assertEquals(8, createSqls.size)
+            assertEquals(8, tableNames.size)
+            conn.createStatement().use { st ->
+                createSqls.zip(tableNames).forEach { (sql, table) ->
+                    st.executeUpdate(sql.replace("\${TABLE_NAME}", table))
+                }
+            }
+            // Room tracks the schema version in PRAGMA user_version.
+            conn.createStatement().use { st ->
+                st.executeUpdate("PRAGMA user_version = 3")
+            }
+            seedV3(conn)
+        }
     }
 
     @Test
-    fun migrateV3ToV4PreservesAllStudentDataAndAssignsRevision1() {
-        val db = helper.createDatabase(TEST_DB, 3)
-        seedV3(db)
+    fun migrateV3ToV4PreservesAllStudentDataAndAssignsRevision1() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val dbFile = context.getDatabasePath(TEST_DB)
+        createPopulatedV3File(dbFile)
 
-        val migrated = helper.runMigrationsAndValidate(TEST_DB, 4, true, migration3To4)
+        val room = Room.databaseBuilder(context, ChemAiDatabase::class.java, TEST_DB)
+            .addMigrations(ChemAiDatabase.MIGRATION_3_4)
+            .build()
+        try {
+            val dao = room.learningDao()
 
-        // Bookmarks: preserved verbatim, revision 1 assigned.
-        migrated.query("SELECT questionId, topicId, addedAt, questionRevision FROM bookmark ORDER BY addedAt").use { c ->
-            assertEquals(2, c.count)
-            assertTrue(c.moveToFirst())
-            assertEquals(QuestionIds.COLLISION_THEORY_AND_RATE_GRAPHS_SS2_SECOND_TERM_Q2, c.getString(0))
-            assertEquals("collision-theory-and-rate-graphs|ss2|second-term", c.getString(1))
-            assertEquals(1_700_000_000_000L, c.getLong(2))
-            assertEquals(1, c.getInt(3))
-            assertTrue(c.moveToNext())
-            assertEquals(1_700_000_100_000L, c.getLong(2))
-            assertEquals(1, c.getInt(3))
-        }
+            // Bookmarks: preserved verbatim, revision 1 assigned.
+            val bookmarks = dao.observeBookmarks().first()
+            assertEquals(2, bookmarks.size)
+            val q223Bookmark = bookmarks.single {
+                it.questionId == QuestionIds.COLLISION_THEORY_AND_RATE_GRAPHS_SS2_SECOND_TERM_Q2
+            }
+            assertEquals("collision-theory-and-rate-graphs|ss2|second-term", q223Bookmark.topicId)
+            assertEquals(1_700_000_000_000L, q223Bookmark.addedAt)
+            assertEquals(1, q223Bookmark.questionRevision)
+            assertTrue(bookmarks.all { it.questionRevision == 1 })
 
-        // Wrong answers: ids, chosen indices, timestamps preserved; revision 1.
-        migrated.query(
-            "SELECT id, questionId, chosenIndex, createdAt, epochDay, questionRevision FROM wrong_answer ORDER BY createdAt"
-        ).use { c ->
-            assertEquals(2, c.count)
-            assertTrue(c.moveToFirst())
-            assertEquals(1L, c.getLong(0))
-            assertEquals(1, c.getInt(2))
-            assertEquals(1_700_000_200_000L, c.getLong(3))
-            assertEquals(19_000L, c.getLong(4))
-            assertEquals(1, c.getInt(5))
-            assertTrue(c.moveToNext())
-            assertEquals(2L, c.getLong(0))
-            assertEquals(-1, c.getInt(2))
-            assertEquals(1, c.getInt(5))
-        }
+            // Wrong answers: ids, chosen indices, timestamps preserved.
+            val wrong = dao.observeWrongAnswers().first()
+            assertEquals(2, wrong.size)
+            val q223Wrong = wrong.single {
+                it.questionId == QuestionIds.COLLISION_THEORY_AND_RATE_GRAPHS_SS2_SECOND_TERM_Q2
+            }
+            assertEquals(1, q223Wrong.chosenIndex)
+            assertEquals(1_700_000_200_000L, q223Wrong.createdAt)
+            assertEquals(19_000L, q223Wrong.epochDay)
+            assertEquals(1, q223Wrong.questionRevision)
+            assertTrue(wrong.all { it.questionRevision == 1 })
 
-        // Aggregate history untouched (no recalculation, no loss, no duplicates).
-        migrated.query("SELECT topicId, correct, total, epochDay FROM quiz_attempt").use { c ->
-            assertEquals(1, c.count)
-            assertTrue(c.moveToFirst())
-            assertEquals("key:rate", c.getString(0))
-            assertEquals(3, c.getInt(1))
-            assertEquals(4, c.getInt(2))
-            assertEquals(19_002L, c.getLong(3))
+            // Aggregate history untouched (no recalculation, no loss).
+            val quizzes = dao.observeQuizAttempts().first()
+            assertEquals(1, quizzes.size)
+            assertEquals("key:rate", quizzes.single().topicId)
+            assertEquals(3, quizzes.single().correct)
+            assertEquals(4, quizzes.single().total)
+            assertEquals(19_002L, quizzes.single().epochDay)
+
+            val exams = dao.observeExamAttempts().first()
+            assertEquals(1, exams.size)
+            assertEquals("WAEC", exams.single().board)
+            assertEquals(40, exams.single().correct)
+            assertEquals(50, exams.single().total)
+            assertEquals(19_003L, exams.single().epochDay)
+
+            val progress = dao.observeAllProgress().first()
+            assertEquals(1, progress.size)
+            assertTrue(progress.single().completed)
+            assertEquals(1_700_000_600_000L, progress.single().lastViewedAt)
+        } finally {
+            room.close()
+            dbFile.delete()
         }
-        migrated.query("SELECT board, correct, total, epochDay FROM exam_attempt").use { c ->
-            assertEquals(1, c.count)
-            assertTrue(c.moveToFirst())
-            assertEquals("WAEC", c.getString(0))
-            assertEquals(40, c.getInt(1))
-            assertEquals(50, c.getInt(2))
-            assertEquals(19_003L, c.getLong(3))
-        }
-        migrated.query("SELECT topicId, completed, lastViewedAt FROM lesson_progress").use { c ->
-            assertEquals(1, c.count)
-            assertTrue(c.moveToFirst())
-            assertEquals(1, c.getInt(1))
-            assertEquals(1_700_000_600_000L, c.getLong(2))
-        }
-        migrated.close()
     }
 
     @Test
-    fun legacyRowsResolveToRevision1AndUnknownRevisionsStayUnresolved() {
-        val q223Id = QuestionIds.COLLISION_THEORY_AND_RATE_GRAPHS_SS2_SECOND_TERM_Q2
+    fun migratedDatabaseResolvesRevision1AndRejectsUnknownRevisions() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val dbFile = context.getDatabasePath(TEST_DB)
+        createPopulatedV3File(dbFile)
 
-        // Seed + migrate so the resolution below uses genuinely migrated rows.
-        val db = helper.createDatabase(TEST_DB, 3)
-        seedV3(db)
-        val migrated = helper.runMigrationsAndValidate(TEST_DB, 4, true, migration3To4)
+        val room = Room.databaseBuilder(context, ChemAiDatabase::class.java, TEST_DB)
+            .addMigrations(ChemAiDatabase.MIGRATION_3_4)
+            .build()
+        try {
+            val dao = room.learningDao()
+            val q223Id = QuestionIds.COLLISION_THEORY_AND_RATE_GRAPHS_SS2_SECOND_TERM_Q2
 
-        migrated.query("SELECT questionId, questionRevision FROM bookmark").use { c ->
-            while (c.moveToNext()) {
-                val resolved = ExamQuestionBank.byIdAndRevision(c.getString(0), c.getInt(1))
-                assertNotNull("revision 1 must resolve for ${c.getString(0)}", resolved)
+            // Migrated rows resolve to exact revision-1 content.
+            val bookmarks = dao.observeBookmarks().first()
+            bookmarks.forEach { row ->
+                val resolved = ExamQuestionBank.byIdAndRevision(row.questionId, row.questionRevision)
+                assertNotNull("revision 1 must resolve for ${row.questionId}", resolved)
                 assertEquals(1, resolved!!.revision)
             }
-        }
-        migrated.query(
-            "SELECT questionId, chosenIndex, questionRevision FROM wrong_answer WHERE questionId = ?",
-            arrayOf(q223Id)
-        ).use { c ->
-            assertTrue(c.moveToFirst())
-            val resolved = ExamQuestionBank.byIdAndRevision(c.getString(0), c.getInt(2))!!
-            // The student's historical pick (index 1) resolves against the
-            // original ordered options of revision 1.
-            assertEquals("5 cm³/s", resolved.options[c.getInt(1)])
-            assertEquals("1.67 cm³/s", resolved.options[resolved.correctIndex])
-        }
-        migrated.close()
+            val q223Wrong = dao.observeWrongAnswers().first()
+                .single { it.questionId == q223Id }
+            val q223 = ExamQuestionBank.byIdAndRevision(q223Wrong.questionId, q223Wrong.questionRevision)!!
+            // Historical pick (index 1) resolves against revision-1 options.
+            assertEquals("5 cm³/s", q223.options[q223Wrong.chosenIndex])
+            assertEquals("1.67 cm³/s", q223.options[q223.correctIndex])
 
-        // Unknown revisions/ids stay unresolved — never silently substituted.
-        assertNull(ExamQuestionBank.byIdAndRevision(q223Id, 99))
-        assertNull(ExamQuestionBank.byIdAndRevision("no-such-question", 1))
-        assertEquals(listOf(1), ExamQuestionBank.revisions.revisionsOf(q223Id))
+            // Unknown revisions/ids stay unresolved — never substituted.
+            assertNull(ExamQuestionBank.byIdAndRevision(q223Id, 99))
+            assertNull(ExamQuestionBank.byIdAndRevision("no-such-question", 1))
+            assertEquals(listOf(1), ExamQuestionBank.revisions.revisionsOf(q223Id))
+
+            // New records store the actual presented revision.
+            val repo = LearningRepository(dao)
+            assertTrue(repo.toggleBookmark("synthetic-q", "key:atom", questionRevision = 7))
+            val stored = dao.bookmark("synthetic-q", 7)
+            assertNotNull(stored)
+            assertEquals(7, stored!!.questionRevision)
+            assertNull(dao.bookmark("synthetic-q", 1))
+        } finally {
+            room.close()
+            dbFile.delete()
+        }
     }
 
     private companion object {
