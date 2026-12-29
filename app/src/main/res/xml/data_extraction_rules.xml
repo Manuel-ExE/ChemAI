@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <!-- Backups disabled at the application level (allowBackup=false). -->
+    </cloud-backup>
+    <device-transfer>
+        <!-- No device-transfer of local learning data. -->
+    </device-transfer>
+</data-extraction-rules>

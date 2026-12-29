@@ -1,0 +1,23 @@
+ChemAI — third-party notices
+============================
+
+Manrope (font)
+--------------
+Files: app/src/main/res/font/manrope_regular.ttf, manrope_medium.ttf,
+       manrope_semibold.ttf, manrope_bold.ttf
+Copyright (c) 2018 The Manrope Project Authors (https://github.com/sharanda/manrope)
+Licensed under the SIL Open Font License, Version 1.1.
+Full licence text: https://scripts.sil.org/OFL
+
+AndroidX / Jetpack Compose / Room / DataStore
+---------------------------------------------
+Copyright (c) The Android Open Source Project
+Licensed under the Apache License, Version 2.0.
+https://www.apache.org/licenses/LICENSE-2.0
+
+Design reference
+----------------
+The visual design tokens in this project (colour palette, spacing, radii,
+typography scale and component styling) were inspired by the "iWill" habit
+tracker UI. No proprietary source code or assets from that application are
+copied or redistributed here.

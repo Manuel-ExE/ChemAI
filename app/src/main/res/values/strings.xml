@@ -1,0 +1,223 @@
+<resources>
+    <string name="app_name">ChemAI</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_learn">Learn</string>
+    <string name="nav_balance">Balance</string>
+    <string name="nav_practice">Practice</string>
+    <string name="nav_progress">Progress</string>
+
+    <!-- Home -->
+    <string name="home_greeting">Welcome back</string>
+    <string name="home_tagline">Your offline chemistry study companion</string>
+    <string name="home_tutor_title">AI Chemistry Tutor</string>
+    <string name="home_tutor_subtitle">Ask a question or snap a photo. Requires internet.</string>
+    <string name="home_offline_note">Balancing, the calculator, notes, flashcards and practice all work offline.</string>
+    <string name="home_appearance">Appearance</string>
+    <string name="home_quick_access">Quick access</string>
+    <string name="home_calculator_subtitle">Molar mass, unit conversion and a scientific calculator.</string>
+
+    <!-- Theme modes -->
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+
+    <string name="back">Back</string>
+
+    <!-- Section titles -->
+    <string name="learn_title">Learn</string>
+    <string name="learn_subtitle">Lessons, notes, glossary and reference material.</string>
+    <string name="balance_title">Balance</string>
+    <string name="balance_subtitle">Balance chemical equations with step-by-step explanations.</string>
+    <string name="practice_title">Practice</string>
+    <string name="practice_subtitle">Quizzes and flashcards that work offline.</string>
+    <string name="progress_title">Progress</string>
+    <string name="progress_subtitle">Mastery, streaks, study time and recommendations.</string>
+    <string name="calculator_title">Calculator</string>
+    <string name="calculator_subtitle">Molar mass, unit conversion and scientific expressions.</string>
+
+    <!-- Balancer -->
+    <string name="balance_input_label">Enter an equation</string>
+    <string name="balance_input_hint">e.g. Fe + O2 -> Fe2O3</string>
+    <string name="balance_action">Balance equation</string>
+    <string name="balance_reset">Reset</string>
+    <string name="balance_copy">Copy</string>
+    <string name="balance_result_title">Balanced equation</string>
+    <string name="balance_steps_title">Step-by-step explanation</string>
+    <string name="balance_copy_done">Balanced equation copied.</string>
+    <string name="balance_examples_title">Example reactions</string>
+    <string name="balance_examples_hint">Tap an example to load it.</string>
+    <string name="balance_arrow_note">Use →, -> or = between the two sides. Coefficients only are changed; subscripts are never altered.</string>
+    <string name="balance_reaction_type">Reaction type</string>
+
+    <!-- Calculator -->
+    <string name="calc_tab_molar">Molar mass</string>
+    <string name="calc_tab_units">Units</string>
+    <string name="calc_tab_expression">Expression</string>
+    <string name="calc_molar_label">Chemical formula</string>
+    <string name="calc_molar_hint">e.g. Ca(OH)2</string>
+    <string name="calc_molar_action">Calculate molar mass</string>
+    <string name="calc_molar_result">Molar mass</string>
+    <string name="calc_molar_working">Working</string>
+    <string name="calc_units_value">Value</string>
+    <string name="calc_units_from">From</string>
+    <string name="calc_units_to">To</string>
+    <string name="calc_units_action">Convert</string>
+    <string name="calc_units_result">Result</string>
+    <string name="calc_expr_label">Expression</string>
+    <string name="calc_expr_hint">e.g. 2*(3+4)^2, sqrt(16), sin(30)</string>
+    <string name="calc_expr_action">Evaluate</string>
+    <string name="calc_expr_result">Result</string>
+    <string name="calc_expr_degrees">Degrees</string>
+    <string name="calc_expr_radians">Radians</string>
+    <string name="calc_expr_help">Operators: + − × ÷ ^ % !  Functions: sin, cos, tan, log, ln, sqrt, abs, exp, asin, acos, atan. Constants: PI, E, ANS.</string>
+
+    <!-- Learn hub -->
+    <string name="learn_hub_notes_title">Curriculum notes</string>
+    <string name="learn_hub_notes_subtitle">SS1–SS3 topics, term by term, with worked explanations.</string>
+    <string name="learn_hub_lessons_title">Core lessons</string>
+    <string name="learn_hub_lessons_subtitle">Balancing, moles, acids, ions, reaction types and redox.</string>
+    <string name="learn_hub_glossary_title">Glossary</string>
+    <string name="learn_hub_glossary_subtitle">Searchable definitions of key chemistry terms.</string>
+    <string name="learn_hub_elements_title">Elements</string>
+    <string name="learn_hub_elements_subtitle">All 118 elements with masses, groups and uses.</string>
+    <string name="learn_hub_reactions_title">Reaction examples</string>
+    <string name="learn_hub_reactions_subtitle">Common balanced equations with their reaction type.</string>
+    <string name="learn_hub_formulas_title">Formula reference</string>
+    <string name="learn_hub_formulas_subtitle">Core equations for moles, gases, pH and more.</string>
+
+    <string name="learn_working">Worked example</string>
+    <string name="learn_applications">Applications</string>
+    <string name="learn_mistakes">Common mistakes to avoid</string>
+    <string name="learn_recap">Quick recap</string>
+    <string name="learn_how_it_works">How the idea works</string>
+    <string name="learn_pick_level">Class</string>
+    <string name="learn_pick_term">Term</string>
+    <string name="learn_search_glossary">Search terms…</string>
+    <string name="learn_search_elements">Search by name or symbol…</string>
+    <string name="learn_no_results">No matches found.</string>
+    <string name="learn_element_state">State at room temperature</string>
+    <string name="learn_element_shells">Electrons per shell (introductory)</string>
+    <string name="learn_element_group">Group / family</string>
+    <string name="learn_element_oxidation">Typical oxidation states</string>
+    <string name="learn_element_compounds">Example compounds</string>
+    <string name="learn_element_uses">What it is used for</string>
+    <string name="learn_element_mass">Relative atomic mass</string>
+
+    <!-- Practice -->
+    <string name="practice_tab_quiz">Quiz</string>
+    <string name="practice_tab_flashcards">Flashcards</string>
+    <string name="practice_quiz_progress">Question %1$d of %2$d</string>
+    <string name="practice_quiz_score">Score: %1$d</string>
+    <string name="practice_quiz_next">Next question</string>
+    <string name="practice_quiz_correct">Correct</string>
+    <string name="practice_quiz_incorrect">Not quite</string>
+    <string name="practice_quiz_restart">Restart quiz</string>
+    <string name="practice_quiz_complete">Quiz complete — score %1$d / %2$d</string>
+    <string name="practice_flashcard_tap">Tap the card to reveal the answer.</string>
+    <string name="practice_flashcard_prev">Previous</string>
+    <string name="practice_flashcard_next">Next</string>
+
+    <!-- Tutor -->
+    <string name="tutor_title">AI Tutor</string>
+    <string name="tutor_online_notice">Online feature — your question is sent to the ChemAI service.</string>
+    <string name="tutor_hint">Ask a chemistry question…</string>
+    <string name="tutor_send">Send</string>
+    <string name="tutor_empty">Ask about a reaction, a formula, a concept or an exam question.</string>
+    <string name="tutor_attach">Attach image</string>
+    <string name="tutor_remove_attachment">Remove attachment</string>
+    <string name="tutor_attachment_ready">Attached: %1$s</string>
+    <string name="tutor_generate_image">Generate image</string>
+
+    <!-- Progress -->
+    <string name="progress_sessions_empty">No study sessions recorded yet.</string>
+    <string name="progress_sessions_label">Study sessions</string>
+    <string name="progress_study_time_label">Total time: %1$s</string>
+
+    <!-- Curriculum -->
+    <string name="curriculum_title">Curriculum</string>
+    <string name="curriculum_subtitle">SS1–SS3, term by term. Tap a topic to open the full lesson.</string>
+    <string name="curriculum_topics">%1$d topics</string>
+    <string name="curriculum_empty">No topics in this term yet.</string>
+    <string name="curriculum_needs">%1$d prerequisites</string>
+
+    <!-- Lesson -->
+    <string name="lesson_not_found">Lesson not found</string>
+    <string name="lesson_prerequisites">Before you start</string>
+    <string name="lesson_prereq_hint">These foundational ideas make this topic easier. Revisit any you are unsure about.</string>
+    <string name="lesson_objectives">Learning objectives</string>
+    <string name="lesson_subtopics">Subtopics</string>
+    <string name="lesson_introduction">Introduction</string>
+    <string name="lesson_explanation">Detailed explanation</string>
+    <string name="lesson_definitions">Key definitions</string>
+    <string name="lesson_formulas">Formulas</string>
+    <string name="lesson_examples">Worked examples</string>
+    <string name="lesson_misconceptions">Common misconceptions</string>
+    <string name="lesson_exam_tips">Exam tips</string>
+    <string name="lesson_practice">Practice</string>
+    <string name="lesson_practice_count">%1$d practice questions available.</string>
+    <string name="lesson_start_quiz">Start quiz</string>
+    <string name="lesson_summary">Summary</string>
+    <string name="lesson_completed">Completed</string>
+    <string name="lesson_mark_complete">Mark as complete</string>
+    <string name="lesson_review_flashcards">Review flashcards</string>
+    <string name="lesson_review">Review</string>
+
+    <!-- Topic quiz -->
+    <string name="quiz_title">%1$s quiz</string>
+    <string name="quiz_empty">No practice questions for this topic yet.</string>
+    <string name="quiz_complete">Quiz complete</string>
+    <string name="quiz_score">You scored %1$d out of %2$d.</string>
+    <string name="quiz_all_correct">Excellent — every answer was correct.</string>
+    <string name="quiz_review_wrong">Review the questions you missed below.</string>
+    <string name="quiz_retry_incorrect">Retry %1$d incorrect</string>
+    <string name="quiz_retry_all">Retry all questions</string>
+    <string name="quiz_progress">Question %1$d of %2$d</string>
+    <string name="quiz_correct">Correct</string>
+    <string name="quiz_incorrect">Not quite</string>
+    <string name="quiz_next">Next question</string>
+    <string name="quiz_finish">Finish quiz</string>
+
+    <!-- Spaced-repetition review -->
+    <string name="review_title">Daily review</string>
+    <string name="review_loading">Preparing your cards…</string>
+    <string name="review_all_done">All done</string>
+    <string name="review_none_due">No cards are due right now. Come back later or study a new lesson.</string>
+    <string name="review_summary">You reviewed %1$d cards today. Great work!</string>
+    <string name="review_done_button">Back to dashboard</string>
+    <string name="review_progress">Card %1$d of %2$d</string>
+    <string name="review_tap">Tap to reveal the answer.</string>
+    <string name="review_grade_prompt">How well did you remember?</string>
+    <string name="review_again">Again</string>
+    <string name="review_hard">Hard</string>
+    <string name="review_good">Good</string>
+    <string name="review_easy">Easy</string>
+
+    <!-- Study dashboard -->
+    <string name="dashboard_title">Your study dashboard</string>
+    <string name="dashboard_streak">Study streak</string>
+    <string name="dashboard_days">%1$d day streak</string>
+    <string name="dashboard_progress_label">%1$d of %2$d topics complete</string>
+    <string name="dashboard_reviews_title">Today\'s reviews</string>
+    <string name="dashboard_reviews_due">%1$d cards due for review.</string>
+    <string name="dashboard_reviews_none">No reviews due — you are up to date.</string>
+    <string name="dashboard_start">Start learning</string>
+    <string name="dashboard_start_hint">Begin with your first topic to build your progress.</string>
+    <string name="dashboard_continue">Continue learning</string>
+    <string name="dashboard_recommended">Recommended next lesson</string>
+    <string name="dashboard_weak">Topics to strengthen</string>
+    <string name="dashboard_recent">Recently studied</string>
+
+    <!-- Learn hub — Stage 4 entries -->
+    <string name="learn_hub_curriculum_title">Curriculum</string>
+    <string name="learn_hub_curriculum_subtitle">Full SS1–SS3 lessons with prerequisites and practice.</string>
+    <string name="learn_hub_review_title">Daily review</string>
+    <string name="learn_hub_review_subtitle">Spaced-repetition flashcards scheduled for today.</string>
+
+    <!-- Learn hub — Stage 5 entries -->
+    <string name="learn_hub_exam_title">Examination preparation</string>
+    <string name="learn_hub_exam_subtitle">JAMB, WAEC and NECO practice, timed papers and readiness.</string>
+    <string name="learn_hub_practical_title">Practical chemistry</string>
+    <string name="learn_hub_practical_subtitle">Standard laboratory exercises with observations and precautions.</string>
+</resources>
