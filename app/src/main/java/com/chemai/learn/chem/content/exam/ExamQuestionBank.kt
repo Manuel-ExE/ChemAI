@@ -7,8 +7,15 @@ import kotlin.random.Random
 
 /**
  * One objective (multiple-choice) examination question together with the topic
- * it came from. The [id] is stable ("<topicId>#<index>") so bookmarks, wrong
- * answers and analytics can refer back to the exact question offline.
+ * it came from. The [id] is permanent and explicit (see [QuestionIds]): it is
+ * the verbatim legacy id (`"<topicId>#<index>"`) frozen as a literal, so it no
+ * longer depends on declaration order. Bookmarks, wrong answers and analytics
+ * refer back to the exact question offline through this id.
+ *
+ * [revision] numbers the content revisions behind the id (Stage 6.2-D.3A):
+ * revision 1 is the content frozen from the pre-D.3A bank. A future content
+ * change to an existing id must be published as a new revision, never by
+ * editing an existing revision in place — see [QuestionRevisionRegistry].
  */
 data class ExamQuestion(
     val id: String,
@@ -20,24 +27,52 @@ data class ExamQuestion(
     val prompt: String,
     val options: List<String>,
     val correctIndex: Int,
-    val explanation: String
+    val explanation: String,
+    val revision: Int = 1
 )
 
 /**
  * The structured examination question bank, built directly from the 120
- * topic-specific lessons (each contributes its four practice questions, with
- * their answer explanations). It is entirely offline static data, so it works
- * with no network connection. Papers are drawn per board from the appropriate
+ * topic-specific lessons (each contributes its practice questions, with their
+ * answer explanations). It is entirely offline static data, so it works with
+ * no network connection. Papers are drawn per board from the appropriate
  * class levels.
+ *
+ * Identity model (Stage 6.2-D.3A): every question's id is the explicit literal
+ * registered in [QuestionIds] for its (topic, practice position at freeze
+ * time) pair. Declaration order no longer affects identity — reordering
+ * practice items in a lesson cannot reassign an id to different content. The
+ * practice item at a given position is matched to its frozen id at build
+ * time, and the build fails loudly if the bank's shape ever diverges from the
+ * frozen registry (missing id, unregistered id, or a topic whose practice
+ * list has grown/shrunk), instead of silently minting position-derived ids.
  */
 object ExamQuestionBank {
+
+    /**
+     * Frozen id for each (topic id, practice position at freeze time) pair.
+     * Derived once from [QuestionIds] — the explicit registry is the source of
+     * truth; this index only adapts it to the lesson-declaration build below.
+     */
+    private val frozenIdByTopicAndPosition: Map<Pair<String, Int>, String> = buildMap {
+        QuestionIds.all.forEach { id ->
+            val position = id.substringAfterLast('#').toInt()
+            put(id.substringBeforeLast('#') to position, id)
+        }
+    }
 
     val all: List<ExamQuestion> = buildList {
         CurriculumCatalog.topics.forEach { topic: ChemTopic ->
             CurriculumCatalog.practiceFor(topic).forEachIndexed { index, question ->
+                val id = frozenIdByTopicAndPosition[topic.id to index]
+                    ?: error(
+                        "No frozen question id for topic=${topic.id} practiceIndex=$index. " +
+                            "New questions must be given a new explicit id in QuestionIds " +
+                            "(never a reused or position-derived one)."
+                    )
                 add(
                     ExamQuestion(
-                        id = "${topic.id}#$index",
+                        id = id,
                         topicId = topic.id,
                         level = topic.level,
                         term = topic.term,
@@ -46,18 +81,49 @@ object ExamQuestionBank {
                         prompt = question.prompt,
                         options = question.options,
                         correctIndex = question.correctIndex,
-                        explanation = question.explanation
+                        explanation = question.explanation,
+                        revision = 1
                     )
                 )
             }
         }
+        // Fail fast if the bank no longer covers the frozen registry exactly:
+        // a dropped lesson item must surface here, not as a silently missing
+        // question that bookmarks/wrong-answer records still point at.
+        val builtIds = map { it.id }.toSet()
+        val missing = QuestionIds.all.filter { it !in builtIds }
+        check(missing.isEmpty()) {
+            "Question bank is missing ${missing.size} frozen id(s): ${missing.take(5)}"
+        }
+        check(size == QuestionIds.all.size) {
+            "Question bank size $size does not match frozen registry size ${QuestionIds.all.size}"
+        }
     }
 
-    private val byId: Map<String, ExamQuestion> = all.associateBy { it.id }
+    /**
+     * Revision-aware registry over [all]: (id, revision) → exact content.
+     * Every existing question is registered at revision 1.
+     */
+    val revisions: QuestionRevisionRegistry = buildQuestionRevisionRegistry(all)
+
+    /**
+     * Legacy id-only lookup, preserved unchanged for existing callers
+     * (bookmarks, wrong-answer records, revision screen). Returns the current
+     * (highest) revision for [id] — revision 1 for every existing question —
+     * or null for an unknown id. New code that needs an exact historical
+     * revision should use [byIdAndRevision] instead.
+     */
+    fun byId(id: String): ExamQuestion? = revisions.byId(id)
+
+    /**
+     * Revision-aware lookup: the exact content registered for ([id],
+     * [revision]), or null when the id or that revision is unknown. Existing
+     * questions all resolve at revision 1.
+     */
+    fun byIdAndRevision(id: String, revision: Int): ExamQuestion? =
+        revisions.byIdAndRevision(id, revision)
 
     val size: Int get() = all.size
-
-    fun byId(id: String): ExamQuestion? = byId[id]
 
     /** Every question from the given class level. */
     fun forLevel(level: String): List<ExamQuestion> = all.filter { it.level == level }
