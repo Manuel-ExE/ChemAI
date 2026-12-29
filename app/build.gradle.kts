@@ -67,6 +67,16 @@ android {
         }
     }
 
+    // MigrationTestHelper loads exported schemas from test assets at
+    // `schemas/<database-class-name>/<version>.json`. Point the unit-test
+    // assets at app/schemas (committed v4) — the v3 fixture is copied into
+    // the same tree below from src/test/resources.
+    sourceSets {
+        getByName("test") {
+            assets.srcDirs("$projectDir/schemas", "src/test/resources")
+        }
+    }
+
     // Keep APK small for low-memory devices.
     androidResources {
         generateLocaleConfig = false
