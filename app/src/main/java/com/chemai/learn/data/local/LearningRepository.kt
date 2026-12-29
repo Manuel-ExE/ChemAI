@@ -114,14 +114,30 @@ class LearningRepository(private val dao: LearningDao) {
 
     suspend fun isBookmarked(questionId: String): Boolean = dao.bookmark(questionId) != null
 
-    /** Adds the bookmark if absent, removes it if present. Returns the new state. */
-    suspend fun toggleBookmark(questionId: String, topicId: String): Boolean {
+    /** True when a bookmark exists for the exact (id, revision) pair. */
+    suspend fun isBookmarked(questionId: String, questionRevision: Int): Boolean =
+        dao.bookmark(questionId, questionRevision) != null
+
+    /**
+     * Adds the bookmark if absent, removes it if present. Returns the new
+     * state. The stored row records the actual [questionRevision] of the
+     * question presented to the student (Stage 6.2-D.3B); the legacy
+     * id+topic overload defaults to revision 1, the only revision that
+     * exists today. The bookmark primary key stays `questionId`, so toggling
+     * is per question regardless of revision.
+     */
+    suspend fun toggleBookmark(
+        questionId: String,
+        topicId: String,
+        questionRevision: Int = 1
+    ): Boolean {
         return if (dao.bookmark(questionId) == null) {
             dao.upsertBookmark(
                 BookmarkEntity(
                     questionId = questionId,
                     topicId = topicId,
-                    addedAt = System.currentTimeMillis()
+                    addedAt = System.currentTimeMillis(),
+                    questionRevision = questionRevision
                 )
             )
             true
@@ -135,14 +151,27 @@ class LearningRepository(private val dao: LearningDao) {
 
     // ---- Wrong answers --------------------------------------------------
 
-    suspend fun recordWrongAnswer(questionId: String, topicId: String, chosenIndex: Int, today: Long) {
+    /**
+     * Records a wrong answer against the actual [questionRevision] of the
+     * question presented, so the stored chosen index later resolves against
+     * that revision's original ordered options. The legacy overload defaults
+     * to revision 1 (see [toggleBookmark]).
+     */
+    suspend fun recordWrongAnswer(
+        questionId: String,
+        topicId: String,
+        chosenIndex: Int,
+        today: Long,
+        questionRevision: Int = 1
+    ) {
         dao.insertWrongAnswer(
             WrongAnswerEntity(
                 questionId = questionId,
                 topicId = topicId,
                 chosenIndex = chosenIndex,
                 createdAt = System.currentTimeMillis(),
-                epochDay = today
+                epochDay = today,
+                questionRevision = questionRevision
             )
         )
     }

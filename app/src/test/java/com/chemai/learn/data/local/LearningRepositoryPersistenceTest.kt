@@ -64,6 +64,8 @@ private class FakeLearningDao : LearningDao {
     override fun observeBookmarks(): Flow<List<BookmarkEntity>> =
         bookmarks.map { m -> m.values.sortedByDescending { it.addedAt } }
     override suspend fun bookmark(questionId: String): BookmarkEntity? = bookmarks.value[questionId]
+    override suspend fun bookmark(questionId: String, questionRevision: Int): BookmarkEntity? =
+        bookmarks.value[questionId]?.takeIf { it.questionRevision == questionRevision }
     override suspend fun upsertBookmark(entity: BookmarkEntity) {
         bookmarks.value = bookmarks.value + (entity.questionId to entity)
     }
@@ -239,5 +241,40 @@ class LearningRepositoryPersistenceTest {
         assertEquals("JAMB", attempts.first().board)
         assertEquals(30, attempts.first().correct)
         assertEquals(40, attempts.first().total)
+    }
+
+    // ---- Stage 6.2-D.3B: revision-aware persistence -----------------------
+
+    @Test
+    fun newRecordsStoreTheActualPresentedRevision() = runBlocking {
+        val dao = FakeLearningDao()
+        val repo = LearningRepository(dao)
+
+        // Synthetic revision only — no production content is modified; this
+        // proves the repository persists the revision it was given verbatim.
+        repo.toggleBookmark("q-rev", "key:atom", questionRevision = 7)
+        repo.recordWrongAnswer("q-rev", "key:atom", chosenIndex = 2, today = today, questionRevision = 7)
+
+        val bookmark = repo.bookmarks.first().single()
+        assertEquals(7, bookmark.questionRevision)
+        assertTrue(repo.isBookmarked("q-rev", 7))
+        assertFalse(repo.isBookmarked("q-rev", 1))
+
+        val wrong = repo.wrongAnswers.first().single()
+        assertEquals(7, wrong.questionRevision)
+        assertEquals(2, wrong.chosenIndex)
+    }
+
+    @Test
+    fun legacyOverloadsDefaultToRevision1() = runBlocking {
+        val dao = FakeLearningDao()
+        val repo = LearningRepository(dao)
+
+        repo.toggleBookmark("q-legacy", "key:atom")
+        repo.recordWrongAnswer("q-legacy", "key:atom", chosenIndex = 0, today = today)
+
+        assertEquals(1, repo.bookmarks.first().single().questionRevision)
+        assertEquals(1, repo.wrongAnswers.first().single().questionRevision)
+        assertTrue(repo.isBookmarked("q-legacy", 1))
     }
 }

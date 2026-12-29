@@ -70,6 +70,14 @@ interface LearningDao {
     @Query("SELECT * FROM bookmark WHERE questionId = :questionId LIMIT 1")
     suspend fun bookmark(questionId: String): BookmarkEntity?
 
+    /**
+     * Revision-aware bookmark lookup (Stage 6.2-D.3B): the bookmark stored for
+     * the exact (questionId, questionRevision) pair, or null. The bookmark
+     * primary key remains `questionId`, so at most one row exists per id.
+     */
+    @Query("SELECT * FROM bookmark WHERE questionId = :questionId AND questionRevision = :questionRevision LIMIT 1")
+    suspend fun bookmark(questionId: String, questionRevision: Int): BookmarkEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertBookmark(entity: BookmarkEntity)
 

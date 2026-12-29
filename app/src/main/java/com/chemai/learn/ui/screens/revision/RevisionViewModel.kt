@@ -36,9 +36,15 @@ class RevisionViewModel(private val repository: LearningRepository) : ViewModel(
         repository.wrongAnswers
     ) { bookmarks, wrong ->
         RevisionState(
-            bookmarks = bookmarks.mapNotNull { ExamQuestionBank.byId(it.questionId) },
+            // Resolve the exact stored revision (Stage 6.2-D.3B): legacy rows
+            // carry revision 1. Records whose (id, revision) cannot be
+            // resolved are omitted from the display lists but are never
+            // deleted or rewritten — the stored row is left untouched.
+            bookmarks = bookmarks.mapNotNull {
+                ExamQuestionBank.byIdAndRevision(it.questionId, it.questionRevision)
+            },
             wrongAnswers = wrong.mapNotNull { entity ->
-                ExamQuestionBank.byId(entity.questionId)?.let {
+                ExamQuestionBank.byIdAndRevision(entity.questionId, entity.questionRevision)?.let {
                     RevisionItem(entity.id, it, entity.chosenIndex)
                 }
             }

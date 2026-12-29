@@ -3,6 +3,15 @@ package com.chemai.learn.data.local
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
+/**
+ * Stage 6.2-D.3B: question-linked records store the explicit content
+ * revision of the question that was presented, alongside its permanent id.
+ * Legacy rows migrated from schema v3 carry revision 1 (the frozen D.3A
+ * content). Resolution must use the exact stored revision
+ * (`ExamQuestionBank.byIdAndRevision`); the latest revision is never silently
+ * substituted for a missing historical one.
+ */
+
 /** Per-topic lesson completion state. */
 @Entity(tableName = "lesson_progress")
 data class LessonProgressEntity(
@@ -57,7 +66,8 @@ data class QuizAttemptEntity(
 data class BookmarkEntity(
     @PrimaryKey val questionId: String,
     val topicId: String,
-    val addedAt: Long
+    val addedAt: Long,
+    val questionRevision: Int = 1
 )
 
 /** A recorded wrong answer, kept for focused revision until cleared. */
@@ -68,7 +78,8 @@ data class WrongAnswerEntity(
     val topicId: String,
     val chosenIndex: Int,
     val createdAt: Long,
-    val epochDay: Long
+    val epochDay: Long,
+    val questionRevision: Int = 1
 )
 
 /** A completed examination-simulator attempt. */

@@ -18,8 +18,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         WrongAnswerEntity::class,
         ExamAttemptEntity::class
     ],
-    version = 3,
-    exportSchema = false
+    version = 4,
+    exportSchema = true
 )
 abstract class ChemAiDatabase : RoomDatabase() {
 
@@ -91,13 +91,39 @@ abstract class ChemAiDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * v3 → v4 (Stage 6.2-D.3B) makes the two question-linked tables
+         * revision-aware: `bookmark` and `wrong_answer` each gain a
+         * `questionRevision` column recording the explicit content revision
+         * of the question that was presented to the student.
+         *
+         * The migration is strictly additive and non-destructive:
+         * `ALTER TABLE ... ADD COLUMN ... NOT NULL DEFAULT 1` preserves every
+         * existing row, primary key, timestamp, selected index and counter,
+         * and assigns revision 1 — the frozen D.3A content — to all legacy
+         * records. No table is dropped or rebuilt, no uniqueness constraint
+         * changes (the bookmark primary key stays `questionId`, since a
+         * student bookmarks a question, not a revision of it), and no
+         * destructive-migration fallback is registered anywhere.
+         */
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE `bookmark` ADD COLUMN `questionRevision` INTEGER NOT NULL DEFAULT 1"
+                )
+                db.execSQL(
+                    "ALTER TABLE `wrong_answer` ADD COLUMN `questionRevision` INTEGER NOT NULL DEFAULT 1"
+                )
+            }
+        }
+
         fun build(context: Context): ChemAiDatabase =
             Room.databaseBuilder(
                 context.applicationContext,
                 ChemAiDatabase::class.java,
                 "chemai.db"
             )
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                 .build()
     }
 }

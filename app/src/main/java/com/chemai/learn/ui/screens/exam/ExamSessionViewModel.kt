@@ -56,7 +56,13 @@ class ExamSessionViewModel(
                 if (isCorrect) {
                     slot[0]++
                 } else {
-                    repository.recordWrongAnswer(question.id, question.topicId, pick ?: -1, today)
+                    // Store the actual revision presented to the student
+                    // (Stage 6.2-D.3B), so the chosen index resolves against
+                    // this revision's original ordered options.
+                    repository.recordWrongAnswer(
+                        question.id, question.topicId, pick ?: -1, today,
+                        questionRevision = question.revision
+                    )
                 }
             }
             perKey.forEach { (key, counts) ->

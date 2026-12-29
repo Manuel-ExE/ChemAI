@@ -59,6 +59,14 @@ android {
         }
     }
 
+    // Robolectric Room-migration tests (Stage 6.2-D.3B) run on the JVM but
+    // need the merged Android resources/assets on the test classpath.
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+        }
+    }
+
     // Keep APK small for low-memory devices.
     androidResources {
         generateLocaleConfig = false
@@ -100,6 +108,17 @@ dependencies {
     // Unit tests (JVM)
     testImplementation(libs.junit)
     testImplementation(libs.org.json)
+    // Room migration tests on the JVM (Stage 6.2-D.3B): Robolectric provides
+    // the Android SQLite/Context environment; room-testing provides
+    // MigrationTestHelper. Test-only — never shipped in the APK.
+    testImplementation(libs.robolectric)
+    // Robolectric's SDK runtime is fetched through Gradle (not Robolectric's
+    // own Maven fetcher) so CI downloads are cached/reliable; sqlite-jdbc
+    // backs the in-JVM SQLite used by the migration tests.
+    testImplementation(libs.robolectric.android.all)
+    testImplementation(libs.sqlite.jdbc)
+    testImplementation(libs.androidx.room.testing)
+    testImplementation(libs.androidx.test.core)
 
     // Instrumented tests
     androidTestImplementation(libs.androidx.test.ext.junit)
@@ -120,5 +139,15 @@ androidComponents {
                 "Preserved Cloudflare Worker endpoint for the ChemAI tutor"
             )
         )
+    }
+}
+
+// Export Room schemas under app/schemas/ (committed; Stage 6.2-D.3B requires
+// the updated v4 schema to be exported and committed). The KSP extension is
+// registered lazily per compilation by the KSP plugin, so it is configured
+// here in afterEvaluate where it exists.
+afterEvaluate {
+    extensions.configure<com.google.devtools.ksp.gradle.KspExtension> {
+        arg("room.schemaLocation", "$projectDir/schemas")
     }
 }
